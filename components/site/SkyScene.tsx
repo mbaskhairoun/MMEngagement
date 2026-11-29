@@ -67,16 +67,23 @@ type Props = {
   id?: string;
   className?: string;
   "aria-labelledby"?: string;
+  /** Sections that come before the timeline, shown over the same midday shore under a cream haze. */
+  prelude?: ReactNode;
   children: ReactNode;
 };
 
-export function SkyScene({ children, className, ...rest }: Props) {
+export function SkyScene({ children, className, prelude, ...rest }: Props) {
+  const sceneRef = useRef<HTMLDivElement | null>(null);
+  const hasPrelude = !!prelude;
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRefs = useRef<Partial<Record<ClipName, HTMLVideoElement | null>>>({});
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const scene = sceneRef.current;
+    const timeline = sectionRef.current;
+    if (!scene || !timeline) return;
+    // Scene-wide state (colours, photo fades, video flags) lives on the outer wrapper.
+    const section = scene;
     const videos = videoRefs.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -105,6 +112,19 @@ export function SkyScene({ children, className, ...rest }: Props) {
           };
         })
         .sort((a, b) => a.y - b.y);
+      timelineTop = timeline.getBoundingClientRect().top + window.scrollY;
+    };
+    let timelineTop = 0;
+
+    /* The cream haze over the prelude: thin at first (the hero shows the water),
+       even through the welcome and countdown, then lifting as the timeline arrives. */
+    const paintHaze = (y: number) => {
+      if (!hasPrelude) return;
+      const vh = window.innerHeight;
+      const veil = clamp01(y / (vh * 0.75));
+      const lift = clamp01((timelineTop - vh * 0.25 - y) / (vh * 0.75));
+      section.style.setProperty("--haze-hero", lift.toFixed(3));
+      section.style.setProperty("--haze-veil", (veil * lift).toFixed(3));
     };
     const positionAt = (y: number) => {
       if (!stops.length) return 0;
@@ -217,7 +237,7 @@ export function SkyScene({ children, className, ...rest }: Props) {
       }
 
       // The scrubbed clips only show frames once they have been started once.
-      if (!primed) {
+      if (!primed && window.scrollY > (stops[0]?.y ?? 0) - window.innerHeight * 2) {
         primed = true;
         for (const name of TRANSITIONS) {
           const v = videos[name];
@@ -274,6 +294,7 @@ export function SkyScene({ children, className, ...rest }: Props) {
       const rect = section.getBoundingClientRect();
       visible = rect.bottom > 0 && rect.top < window.innerHeight;
       target = positionAt(window.scrollY);
+      paintHaze(window.scrollY);
       // Ease the picture toward the finger so scrubbing glides rather than steps.
       shown = Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.22;
       const pending = render();
@@ -367,10 +388,13 @@ export function SkyScene({ children, className, ...rest }: Props) {
         v.pause();
       });
     };
-  }, []);
+  }, [hasPrelude]);
 
   return (
-    <section ref={sectionRef} className={[styles.scene, className].filter(Boolean).join(" ")} {...rest}>
+    <div
+      ref={sceneRef}
+      className={[styles.scene, prelude ? styles.withPrelude : ""].filter(Boolean).join(" ")}
+    >
       <div className={styles.backdrop} aria-hidden="true">
         {PHOTOS.map((photo, i) => (
           <div key={photo.scene} className={styles.photo} data-photo={photo.scene}>
@@ -396,7 +420,7 @@ export function SkyScene({ children, className, ...rest }: Props) {
             muted
             playsInline
             loop={clip.loop}
-            preload={i < 2 ? "auto" : "metadata"}
+            preload={i === 0 ? "auto" : "metadata"}
             disablePictureInPicture
             tabIndex={-1}
             data-clip={clip.name}
@@ -404,9 +428,18 @@ export function SkyScene({ children, className, ...rest }: Props) {
           />
         ))}
         <div className={styles.shade} />
+        {prelude ? (
+          <>
+            <div className={styles.hazeHero} />
+            <div className={styles.hazeVeil} />
+          </>
+        ) : null}
       </div>
 
-      <div className={styles.content}>{children}</div>
-    </section>
+      {prelude ? <div className={styles.prelude}>{prelude}</div> : null}
+      <section ref={sectionRef} className={[styles.content, className].filter(Boolean).join(" ")} {...rest}>
+        {children}
+      </section>
+    </div>
   );
 }

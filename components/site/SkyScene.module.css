@@ -106,3 +106,54 @@
     linear-gradient(0deg, rgba(5, 10, 25, 0.35), rgba(5, 10, 25, 0) 30%);
 }
 
+
+/* ---- Prelude: the opening sections over the same shore ------------------- */
+
+.prelude {
+  position: relative;
+  z-index: 1;
+}
+
+/* Thick at the top, thinning to the water: the hero's view of the sea */
+.hazeHero,
+.hazeVeil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hazeHero {
+  opacity: var(--haze-hero, 1);
+  background: linear-gradient(
+    180deg,
+    rgba(251, 248, 241, 0.95) 0%,
+    rgba(251, 248, 241, 0.9) 42%,
+    rgba(251, 248, 241, 0.78) 62%,
+    rgba(251, 248, 241, 0.3) 80%,
+    rgba(251, 248, 241, 0) 94%
+  );
+}
+
+/* An even veil once the reading starts, so text sits on soft cream while the
+   waves still move through it */
+.hazeVeil {
+  opacity: var(--haze-veil, 0);
+  background: rgba(251, 248, 241, 0.74);
+}
+
+/* The film fades up from cream on first load */
+.withPrelude .backdrop {
+  background: var(--cream-100);
+}
+
+.withPrelude .photo[data-photo="day"],
+.withPrelude .video[data-clip="day"] {
+  animation: filmIn 2.4s var(--ease-slow) both;
+}
+
+@keyframes filmIn {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}

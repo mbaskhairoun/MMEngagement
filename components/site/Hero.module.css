@@ -4,58 +4,7 @@
   min-height: 100svh;
   display: grid;
   place-items: center;
-  padding: clamp(5rem, 12vh, 8rem) var(--gutter) clamp(9rem, 22vh, 13rem);
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--sea-100);
-}
-
-/* The film, under a cream haze that thins toward the water */
-.film {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/scenery/beach-day.webp") 22% 50% / cover no-repeat;
-}
-
-.filmVideo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  animation: filmIn 2.4s var(--ease-slow) both;
-}
-
-.film::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(251, 248, 241, 0.95) 0%,
-    rgba(251, 248, 241, 0.9) 42%,
-    rgba(251, 248, 241, 0.78) 62%,
-    rgba(251, 248, 241, 0.3) 80%,
-    rgba(251, 248, 241, 0) 94%
-  );
-}
-
-@keyframes filmIn {
-  from {
-    opacity: 0;
-    transform: scale(1.06);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .filmVideo {
-    display: none;
-  }
+  padding: clamp(5rem, 12vh, 8rem) var(--gutter) clamp(6rem, 14vh, 9rem);
 }
 
 .content {
@@ -255,42 +204,6 @@
   animation: cue 2.6s var(--ease) infinite;
 }
 
-/* Waves */
-.waves {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: clamp(7rem, 18vh, 11rem);
-  z-index: 1;
-  pointer-events: none;
-}
-
-.layer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 200%;
-  height: 100%;
-  max-width: none;
-  animation: tide linear infinite;
-}
-
-.layerMid {
-  animation-duration: 34s;
-  animation-direction: reverse;
-}
-.layerFront {
-  animation-duration: 60s;
-}
-
-@keyframes tide {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 @keyframes rise {
   from {
     opacity: 0;
@@ -313,7 +226,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer,
   .cueLine::after {
     animation: none;
   }

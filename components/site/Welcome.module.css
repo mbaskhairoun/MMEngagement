@@ -1,21 +1,6 @@
 .section {
   position: relative;
-  background: var(--cream-100);
   padding: var(--section-y) var(--gutter);
-  overflow: hidden;
-}
-
-.section::before {
-  content: "";
-  position: absolute;
-  width: 60vw;
-  max-width: 44rem;
-  aspect-ratio: 1;
-  right: -18vw;
-  top: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(220, 235, 243, 0.7), transparent 68%);
-  pointer-events: none;
 }
 
 .inner {

@@ -1,11 +1,8 @@
 .section {
   position: relative;
   padding: var(--section-y) var(--gutter);
-  background:
-    radial-gradient(50% 60% at 15% 30%, rgba(220, 235, 243, 0.9), transparent 70%),
-    radial-gradient(45% 55% at 90% 80%, rgba(255, 253, 248, 0.8), transparent 70%),
-    var(--sea-50);
-  overflow: hidden;
+  /* Extra room below so the haze has lifted before the timeline begins */
+  padding-bottom: calc(var(--section-y) + 20vh);
 }
 
 .inner {
@@ -35,8 +32,10 @@
   gap: 0.35rem;
   padding: clamp(1.25rem, 3vw, 2rem) 0.5rem clamp(1rem, 2.5vw, 1.5rem);
   border-radius: 999px 999px var(--radius) var(--radius);
-  background: rgba(255, 253, 248, 0.72);
-  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: var(--shadow-soft);
 }
 

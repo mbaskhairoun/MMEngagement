@@ -13,13 +13,17 @@ import { Welcome } from "@/components/site/Welcome";
 export default function HomePage() {
   return (
     <SiteShell footer={<Footer />}>
-      <Hero />
-      <Welcome />
-      <Wave top="var(--cream-100)" bottom="var(--sea-50)" />
-      <Countdown />
-      {/* Into the beach scene (midday sky) and back out from the night sand */}
-      <Wave top="var(--sea-50)" bottom="#5ca0e5" flip crest={false} />
-      <TheDay />
+      {/* One filmed shore from the first screen to the fireworks: the opening
+          sections sit on it under a cream haze, which lifts for the timeline */}
+      <TheDay
+        prelude={
+          <>
+            <Hero />
+            <Welcome />
+            <Countdown />
+          </>
+        }
+      />
       {/* After the fireworks the page stays in the night */}
       <div className="night">
         <Wave top="#2a3449" bottom="var(--sea-50)" crest={false} />

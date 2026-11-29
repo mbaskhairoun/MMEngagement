@@ -71,12 +71,12 @@ function stops(): Stop[] {
   ];
 }
 
-export function TheDay() {
+export function TheDay({ prelude }: { prelude?: React.ReactNode }) {
   const { date } = wedding;
   const items = stops();
 
   return (
-    <SkyScene id="the-day" className={styles.section} aria-labelledby="day-title">
+    <SkyScene id="the-day" className={styles.section} aria-labelledby="day-title" prelude={prelude}>
       <div className={styles.inner}>
         <Reveal className={styles.heading}>
           <SectionHeading
