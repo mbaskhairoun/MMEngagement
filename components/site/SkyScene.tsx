@@ -123,21 +123,67 @@ export function SkyScene({ children, className, ...rest }: Props) {
 
     const all = () => CLIPS.map((c) => videos[c.name]).filter(Boolean) as HTMLVideoElement[];
 
-    const give_up = () => {
+    const toPhotos = () => {
       videoOK = false;
+      started = false;
+      playing = null;
       section.dataset.video = "off";
       all().forEach((v) => v.pause());
+    };
+
+    /* Autoplay refused (iOS Low Power Mode, data saver…): show the photos, and
+       try the film again on the visitor's first tap — a tap counts as consent. */
+    const onGesture = () => {
+      window.removeEventListener("touchend", onGesture);
+      window.removeEventListener("click", onGesture);
+      if (reduceMotion || videoOK) return;
+      videoOK = true;
+      delete section.dataset.video;
+      started = true;
+      settle(targetStage, true); // must run inside the tap to count
+    };
+    const blocked = () => {
+      if (!videoOK) return;
+      toPhotos();
+      window.addEventListener("touchend", onGesture, { passive: true });
+      window.addEventListener("click", onGesture);
     };
 
     const play = (v: HTMLVideoElement, from0: boolean) => {
       if (from0) v.currentTime = 0;
       const p = v.play();
-      if (p) p.catch(() => give_up());
+      if (!p) return;
+      p.catch((err: DOMException) => {
+        // Only a refusal means "no video here". An AbortError just means a
+        // play was interrupted (by a pause, or a clip still loading on a slow
+        // connection) and is harmless.
+        if (err?.name === "NotAllowedError") blocked();
+        else if (err?.name === "NotSupportedError") toPhotos();
+      });
     };
 
     /** Put one clip on top: `cut` is a quick 0.35s blend for hand-offs between
      *  clips of the same moment; otherwise a slower cross-fade. */
+    let wanted: ClipName | null = null;
     const show = (name: ClipName, cut: boolean) => {
+      wanted = name;
+      const target = videos[name];
+      // On a slow connection, keep the current picture until the next clip
+      // actually has a frame to show, rather than flashing its poster.
+      if (target && target.readyState < 2) {
+        const go = () => {
+          target.removeEventListener("loadeddata", go);
+          target.removeEventListener("playing", go);
+          if (wanted === name) reveal(name, cut);
+        };
+        target.addEventListener("loadeddata", go);
+        target.addEventListener("playing", go);
+        return;
+      }
+      reveal(name, cut);
+    };
+
+    const reveal = (name: ClipName, cut: boolean) => {
       for (const c of CLIPS) {
         const v = videos[c.name];
         if (!v) continue;
@@ -299,6 +345,8 @@ export function SkyScene({ children, className, ...rest }: Props) {
       ro?.disconnect();
       io.disconnect();
       window.clearTimeout(fireworksTimer);
+      window.removeEventListener("touchend", onGesture);
+      window.removeEventListener("click", onGesture);
       if (frame) cancelAnimationFrame(frame);
       all().forEach((v) => {
         v.onended = null;
