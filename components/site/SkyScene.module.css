@@ -67,18 +67,16 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 0.6s ease;
+  opacity: 0; /* loops and scrubbed clips are faded from SkyScene.tsx */
   pointer-events: none;
 }
 
-.video[data-on="1"] {
-  opacity: 1;
+.video[data-clip="fireworks"] {
+  transition: opacity 0.35s ease;
 }
 
-/* Transition ↔ loop hand-offs show the same moment, so a quick blend hides the join */
-.video[data-cut="1"] {
-  transition-duration: 0.35s;
+.video[data-clip="fireworks"][data-on="1"] {
+  opacity: 1;
 }
 
 /* No autoplay, Low Power Mode or reduced motion: the photos carry the scene */

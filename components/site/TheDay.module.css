@@ -12,7 +12,7 @@
 }
 
 .heading {
-  min-height: 52vh;
+  min-height: 46vh;
   display: grid;
   align-content: start;
 }
@@ -30,12 +30,15 @@
   padding: 0;
 }
 
+/* One screen per stop, card in the middle; the page settles on each one */
 .stop {
-  min-height: 92vh;
+  min-height: 100vh;
+  min-height: 100svh;
   display: grid;
-  /* Sit cards in the sky, above the waterline */
-  align-content: start;
-  padding-top: 8vh;
+  align-content: center;
+  padding: 2rem 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 
 /* The same arched card as the rest of the site, set in frosted glass */
@@ -154,7 +157,9 @@
 
 /* Finale: open night sky for the fireworks, "save the date" on the sand */
 .finale {
+  scroll-snap-align: center;
   min-height: 100vh;
+  min-height: 100svh;
   display: grid;
   align-content: end;
   padding-bottom: clamp(1.5rem, 5vh, 3rem);
@@ -211,10 +216,4 @@
   background: var(--white);
   border-color: var(--sea-200);
   box-shadow: 0 0 0 6px rgba(255, 236, 190, 0.25), 0 14px 34px -14px rgba(0, 0, 0, 0.6);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stop {
-    min-height: 70vh;
-  }
 }
