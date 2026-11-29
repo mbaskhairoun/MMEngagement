@@ -1,14 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Fireworks } from "./Fireworks";
 import styles from "./SkyScene.module.css";
 
 /* --------------------------------------------------------------------------
-   A beach that lives behind the timeline. As the visitor scrolls past each
-   stop (marked with data-scene="day|sunset|night"), the sky, sun, sea and
-   sand ease from bright midday, through sunset, into a starry night — and
-   fireworks open once the final stop is reached.
+   A real beach behind the timeline. As the visitor scrolls past each stop
+   (marked with data-scene="day|sunset|night"), photographs of the same shore
+   at midday, sunset and night cross-fade, the loose text re-colours to stay
+   legible, and fireworks open once the final stop is reached.
    -------------------------------------------------------------------------- */
 
 type RGB = [number, number, number];
@@ -31,7 +32,7 @@ type Palette = {
 
 export type SceneName = "day" | "sunset" | "night";
 
-const HORIZON = 0.6;
+const HORIZON = 0.44; // where the sea meets the sky in the photos
 
 const SCENES: Record<SceneName, Palette> = {
   day: {
@@ -120,21 +121,13 @@ function makeStars(count: number) {
 }
 const STARS = makeStars(90);
 
-/** A seamless wave line across 2880 units; the period divides 1440 so a -50% drift loops cleanly. */
-function crest(period: number, amp: number) {
-  let d = `M0 10 q${period / 4} ${-amp} ${period / 2} 0`;
-  for (let x = period / 2; x < 2880; x += period / 2) d += ` t${period / 2} 0`;
-  return d;
-}
-
-/* Rows of swells, far (thin, slow) to near (bolder, quicker), for depth. */
-const SWELLS = [
-  { top: "8%", height: "6px", opacity: 0.3, duration: 70, stroke: 1, d: crest(90, 5) },
-  { top: "22%", height: "8px", opacity: 0.35, duration: 55, stroke: 1.2, d: crest(120, 6) },
-  { top: "38%", height: "10px", opacity: 0.4, duration: 42, stroke: 1.4, d: crest(160, 7) },
-  { top: "56%", height: "13px", opacity: 0.45, duration: 32, stroke: 1.7, d: crest(240, 8) },
-  { top: "76%", height: "16px", opacity: 0.55, duration: 24, stroke: 2, d: crest(360, 9) },
+/** Photographs of the same beach at three times of day, cross-faded on scroll. */
+const PHOTOS: { scene: SceneName; src: string }[] = [
+  { scene: "day", src: "/scenery/beach-day.webp" },
+  { scene: "sunset", src: "/scenery/beach-sunset.webp" },
+  { scene: "night", src: "/scenery/beach-night.webp" },
 ];
+const SCENE_ORDER: SceneName[] = ["day", "sunset", "night"];
 
 type Props = {
   id?: string;
@@ -202,6 +195,13 @@ export function SkyScene({ children, className, ...rest }: Props) {
       st.setProperty("--moon", (s.moon * s.moon * s.moon).toFixed(3));
       st.setProperty("--sky-ink", rgb(s.heading));
 
+      // Photos stack day < sunset < night; each later photo fades in over the one before.
+      const ia = SCENE_ORDER.indexOf(a.scene);
+      const ib = SCENE_ORDER.indexOf(b.scene);
+      const level = ia + (ib - ia) * t; // 0 = day, 1 = sunset, 2 = night
+      st.setProperty("--photo-sunset", Math.min(1, Math.max(0, level)).toFixed(3));
+      st.setProperty("--photo-night", Math.min(1, Math.max(0, level - 1)).toFixed(3));
+
       // Fireworks start once the last stop has fully turned to night.
       const last = stops[stops.length - 2];
       const finale = progress >= last.p - 0.02 && rect.bottom > 0 && rect.top < vh;
@@ -238,7 +238,19 @@ export function SkyScene({ children, className, ...rest }: Props) {
   return (
     <section ref={sectionRef} className={[styles.scene, className].filter(Boolean).join(" ")} {...rest}>
       <div className={styles.backdrop} aria-hidden="true">
-        <div className={styles.sky} />
+        {PHOTOS.map((photo, i) => (
+          <div key={photo.scene} className={styles.photo} data-photo={photo.scene}>
+            <Image
+              src={photo.src}
+              alt=""
+              fill
+              sizes="100vw"
+              quality={80}
+              priority={i === 0}
+              className={styles.photoImg}
+            />
+          </div>
+        ))}
         <svg className={styles.stars} viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
           {STARS.map((s, i) => (
             <circle
@@ -251,43 +263,8 @@ export function SkyScene({ children, className, ...rest }: Props) {
             />
           ))}
         </svg>
-        <div className={styles.moon} />
-        <div className={styles.sunGlow} />
-        <div className={styles.sun} />
         <Fireworks ref={fireworksRef} className={styles.fireworks} horizon={HORIZON} />
-
-        {/* Sea: a glinting band with rolling swells */}
-        <div className={styles.sea}>
-          <div className={styles.glint} />
-          {SWELLS.map((row, i) => (
-            <svg
-              key={i}
-              className={styles.swell}
-              viewBox="0 0 2880 20"
-              preserveAspectRatio="none"
-              focusable="false"
-              style={{
-                top: row.top,
-                height: row.height,
-                opacity: row.opacity,
-                animationDuration: `${row.duration}s`,
-                animationDirection: i % 2 ? "reverse" : "normal",
-              }}
-            >
-              <path d={row.d} strokeWidth={row.stroke} />
-            </svg>
-          ))}
-        </div>
-
-        {/* Sand with the shoreline foam washing in and out */}
-        <div className={styles.beach}>
-          <svg className={styles.shore} viewBox="0 0 1440 80" preserveAspectRatio="none" focusable="false">
-            <path className={styles.wash} d="M0 26c120 10 240 14 360 6s240-18 360-12 240 22 360 18 240-14 360-10v72H0z" />
-            <path className={styles.foamLine} d="M0 26c120 10 240 14 360 6s240-18 360-12 240 22 360 18 240-14 360-10" />
-            <path className={styles.sand} d="M0 40c120 8 240 10 360 4s240-14 360-9 240 18 360 15 240-11 360-8v58H0z" />
-          </svg>
-          <div className={styles.sandFill} />
-        </div>
+        <div className={styles.shade} />
       </div>
 
       <div className={styles.content}>{children}</div>

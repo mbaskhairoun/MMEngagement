@@ -1,34 +1,21 @@
-/* Beach scene behind "The day" timeline. Colours arrive as custom properties
-   set from SkyScene.tsx on scroll; the defaults below are the midday scene so
-   the first paint (and no-JS) is a bright beach. */
+/* Beach scene behind "The day" timeline: three photographs of the same shore
+   (midday, sunset, night) stacked and cross-faded from SkyScene.tsx on scroll.
+   The custom-property defaults are the midday scene, so first paint (and
+   no-JS) shows the daytime beach. */
 
 .scene {
   --sky-top: rgb(120, 189, 230);
   --sky-mid: rgb(172, 218, 241);
   --sky-low: rgb(228, 243, 250);
-  --sun: rgb(255, 248, 222);
-  --sun-glow: rgba(255, 248, 222, 0.41);
-  --sun-y: 14%;
-  --glint: 0.64;
-  --sea-top: rgb(104, 176, 206);
-  --sea-low: rgb(62, 136, 172);
-  --foam: rgb(255, 255, 255);
-  --sand-top: rgb(243, 229, 201);
   --sand-low: rgb(228, 208, 170);
   --stars: 0;
-  --moon: 0;
   --sky-ink: rgb(47, 79, 95);
-
-  --horizon: 60%;
-  --shore: 82%;
+  --photo-sunset: 0;
+  --photo-night: 0;
 
   position: relative;
   isolation: isolate;
   background: var(--sand-low);
-}
-
-.backdrop svg {
-  max-width: none;
 }
 
 .backdrop {
@@ -41,6 +28,12 @@
   overflow: hidden;
   z-index: 0;
   pointer-events: none;
+  /* Shown only while the first photo loads */
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 35%, var(--sky-low) 50%, var(--sand-low));
+}
+
+.backdrop svg {
+  max-width: none;
 }
 
 .content {
@@ -48,23 +41,55 @@
   z-index: 1;
 }
 
-.sky {
+/* ---- Photographs -------------------------------------------------------- */
+
+.photo {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    var(--sky-top) 0%,
-    var(--sky-mid) calc(var(--horizon) * 0.62),
-    var(--sky-low) var(--horizon)
-  );
+  will-change: opacity;
 }
+
+.photo[data-photo="sunset"] {
+  opacity: var(--photo-sunset);
+}
+
+.photo[data-photo="night"] {
+  opacity: var(--photo-night);
+}
+
+.photoImg {
+  object-fit: cover;
+  object-position: 50% 50%;
+  /* A slow drift so the still photo feels alive */
+  animation: breathe 40s ease-in-out infinite alternate;
+}
+
+/* Tall (phone) screens only see a slice of the wide photo: keep the slice
+   that holds the setting sun and the moon. */
+@media (max-aspect-ratio: 1/1) {
+  .photoImg {
+    object-position: 22% 50%;
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(1.04) translateX(-0.6%);
+  }
+  to {
+    transform: scale(1.08) translateX(0.6%);
+  }
+}
+
+/* ---- Night extras ------------------------------------------------------- */
 
 .stars {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: var(--stars);
+  opacity: calc(var(--photo-night) * 0.55);
+  mix-blend-mode: screen;
 }
 
 .star {
@@ -77,45 +102,8 @@
     opacity: 1;
   }
   to {
-    opacity: 0.35;
+    opacity: 0.25;
   }
-}
-
-.moon {
-  position: absolute;
-  top: 11%;
-  left: 14%;
-  width: clamp(2.6rem, 6vw, 4.2rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 36%, #fffdf4 0 45%, #efe7cf 75%, #e2d8bd);
-  box-shadow:
-    0 0 30px 8px rgba(255, 250, 230, 0.28),
-    0 0 90px 30px rgba(190, 210, 255, 0.12);
-  opacity: var(--moon);
-  transform: translateY(calc((1 - var(--moon)) * 30px));
-}
-
-.sun,
-.sunGlow {
-  position: absolute;
-  left: 72%;
-  top: var(--sun-y);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.sun {
-  width: clamp(3.4rem, 8vw, 6rem);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, #fffef6 0 30%, var(--sun) 70%);
-  box-shadow: 0 0 40px 12px var(--sun-glow);
-}
-
-.sunGlow {
-  width: clamp(18rem, 50vw, 38rem);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, var(--sun-glow) 0%, transparent 65%);
 }
 
 .fireworks {
@@ -125,148 +113,18 @@
   height: 100%;
 }
 
-/* ---- Sea ---------------------------------------------------------------- */
-
-.sea {
+/* A soft wash so loose text and cards always sit comfortably on the photo */
+.shade {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--horizon);
-  bottom: calc(100% - var(--shore) - 3%);
-  background: linear-gradient(180deg, var(--sea-top), var(--sea-low));
-  overflow: hidden;
-}
-
-/* Hairline horizon */
-.sea::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--foam);
-  opacity: 0.35;
-}
-
-/* The sun's reflection, shimmering on the water */
-.glint {
-  position: absolute;
-  top: 0;
-  left: 72%;
-  width: clamp(3rem, 9vw, 7rem);
-  height: 100%;
-  transform: translateX(-50%);
-  background: repeating-linear-gradient(
-    180deg,
-    var(--sun) 0 2px,
-    transparent 2px 7px
-  );
-  filter: blur(1.5px);
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
-  mask-image: linear-gradient(180deg, #000, transparent 85%);
-  opacity: var(--glint);
-  animation: shimmer 3.2s ease-in-out infinite alternate;
-}
-
-@keyframes shimmer {
-  from {
-    transform: translateX(-50%) scaleX(0.8);
-  }
-  to {
-    transform: translateX(-50%) scaleX(1.15);
-  }
-}
-
-.swell {
-  position: absolute;
-  left: 0;
-  width: 200%;
-  fill: none;
-  stroke: var(--foam);
-  stroke-linecap: round;
-  overflow: visible;
-  animation: drift linear infinite;
-}
-
-.swell path {
-  vector-effect: non-scaling-stroke;
-}
-
-@keyframes drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* ---- Beach -------------------------------------------------------------- */
-
-.beach {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--shore);
-  bottom: 0;
-}
-
-.shore {
-  position: absolute;
-  left: -12%;
-  width: 124%;
-  top: 0;
-  height: clamp(2.5rem, 6vh, 4.5rem);
-}
-
-.wash {
-  fill: var(--sea-top);
-  opacity: 0.55;
-  animation: wash 7s ease-in-out infinite;
-  transform-origin: 50% 100%;
-}
-
-.foamLine {
-  fill: none;
-  stroke: var(--foam);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  opacity: 0.85;
-  vector-effect: non-scaling-stroke;
-  animation: wash 7s ease-in-out infinite;
-}
-
-.sand {
-  fill: var(--sand-top);
-}
-
-@keyframes wash {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(-1.5%, 9px);
-  }
-}
-
-.sandFill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(clamp(2.5rem, 6vh, 4.5rem) - 1px);
-  bottom: 0;
+  inset: 0;
   background:
-    radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.5px) 0 0 / 14px 14px,
-    radial-gradient(rgba(120, 90, 50, 0.1) 1px, transparent 1.5px) 7px 7px / 18px 18px,
-    linear-gradient(180deg, var(--sand-top), var(--sand-low));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 35%),
+    linear-gradient(0deg, rgba(5, 10, 25, 0.35), rgba(5, 10, 25, 0) 30%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .star,
-  .glint,
-  .swell,
-  .wash,
-  .foamLine {
+  .photoImg,
+  .star {
     animation: none;
   }
 }
