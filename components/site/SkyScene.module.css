@@ -8,14 +8,14 @@
   --sky-mid: rgb(172, 218, 241);
   --sky-low: rgb(228, 243, 250);
   --sand-low: rgb(228, 208, 170);
-  --stars: 0;
   --sky-ink: rgb(47, 79, 95);
   --photo-sunset: 0;
   --photo-night: 0;
 
   position: relative;
   isolation: isolate;
-  background: var(--sand-low);
+  /* Matches the night sand at the bottom of the film, so the exit wave meets it cleanly */
+  background: #2a3449;
 }
 
 .backdrop {
@@ -41,7 +41,7 @@
   z-index: 1;
 }
 
-/* ---- Photographs -------------------------------------------------------- */
+/* ---- Photographs (fallback) and film ---------------------------------- */
 
 .photo {
   position: absolute;
@@ -57,60 +57,46 @@
   opacity: var(--photo-night);
 }
 
-.photoImg {
+.media {
   object-fit: cover;
   object-position: 50% 50%;
-  /* A slow drift so the still photo feels alive */
-  animation: breathe 40s ease-in-out infinite alternate;
 }
 
-/* Tall (phone) screens only see a slice of the wide photo: keep the slice
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.video[data-on="1"] {
+  opacity: 1;
+}
+
+/* Transition ↔ loop hand-offs show the same moment, so a quick blend hides the join */
+.video[data-cut="1"] {
+  transition-duration: 0.35s;
+}
+
+/* No autoplay, Low Power Mode or reduced motion: the photos carry the scene */
+.scene[data-video="off"] .video {
+  display: none;
+}
+
+/* Tall (phone) screens only see a slice of the wide frame: keep the slice
    that holds the setting sun and the moon. */
 @media (max-aspect-ratio: 1/1) {
-  .photoImg {
+  .media {
     object-position: 22% 50%;
   }
-}
 
-@keyframes breathe {
-  from {
-    transform: scale(1.04) translateX(-0.6%);
+  /* The tall video cuts are already framed on that slice */
+  .video {
+    object-position: 50% 50%;
   }
-  to {
-    transform: scale(1.08) translateX(0.6%);
-  }
-}
-
-/* ---- Night extras ------------------------------------------------------- */
-
-.stars {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: calc(var(--photo-night) * 0.55);
-  mix-blend-mode: screen;
-}
-
-.star {
-  fill: #fffdf3;
-  animation: twinkle 4s ease-in-out infinite alternate;
-}
-
-@keyframes twinkle {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.25;
-  }
-}
-
-.fireworks {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 /* A soft wash so loose text and cards always sit comfortably on the photo */
@@ -122,9 +108,3 @@
     linear-gradient(0deg, rgba(5, 10, 25, 0.35), rgba(5, 10, 25, 0) 30%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .photoImg,
-  .star {
-    animation: none;
-  }
-}

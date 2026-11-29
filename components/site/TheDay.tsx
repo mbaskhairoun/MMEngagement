@@ -128,7 +128,7 @@ export function TheDay() {
           })}
         </ol>
 
-        <div className={styles.finale}>
+        <div className={styles.finale} data-scene="finale">
           <Reveal className={styles.calendar} delay={150}>
             <p className={styles.calendarLabel}>
               <CalendarIcon size={22} />

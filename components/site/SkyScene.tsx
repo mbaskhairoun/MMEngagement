@@ -2,132 +2,62 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Fireworks } from "./Fireworks";
 import styles from "./SkyScene.module.css";
 
 /* --------------------------------------------------------------------------
-   A real beach behind the timeline. As the visitor scrolls past each stop
-   (marked with data-scene="day|sunset|night"), photographs of the same shore
-   at midday, sunset and night cross-fade, the loose text re-colours to stay
-   legible, and fireworks open once the final stop is reached.
+   A filmed evening on the beach behind the timeline.
+
+   Each stop is marked data-scene="day|sunset|night|finale". While a stop is
+   in view its loop plays (the waves never stop). Scrolling on to the next
+   stop plays the transition clip for real — the sun sets, night rises, the
+   fireworks go up — then hands off to the next loop on the exact frame the
+   transition ends on. Scrolling back cross-fades to the earlier scene.
+
+   The three photographs underneath are the fallback for reduced motion,
+   iOS Low Power Mode or anything that blocks autoplay.
    -------------------------------------------------------------------------- */
 
 type RGB = [number, number, number];
-type Palette = {
-  skyTop: RGB;
-  skyMid: RGB;
-  skyLow: RGB;
-  sun: RGB;
-  sunY: number; // 0 = top of viewport, 1 = bottom; horizon sits at HORIZON
-  glow: number;
-  seaTop: RGB;
-  seaLow: RGB;
-  foam: RGB;
-  sandTop: RGB;
-  sandLow: RGB;
-  stars: number;
-  moon: number;
-  heading: RGB; // text colour for loose copy sitting on the sky
+export type SceneName = "day" | "sunset" | "night" | "finale";
+type Look = { heading: RGB };
+
+/** Loose text on the scene (section heading, "Save the date") re-colours with the light. */
+const LOOKS: Record<SceneName, Look> = {
+  day: { heading: [47, 79, 95] },
+  sunset: { heading: [58, 40, 52] },
+  night: { heading: [251, 248, 241] },
+  finale: { heading: [251, 248, 241] },
 };
+const STAGES: SceneName[] = ["day", "sunset", "night", "finale"];
 
-export type SceneName = "day" | "sunset" | "night";
-
-const HORIZON = 0.44; // where the sea meets the sky in the photos
-
-const SCENES: Record<SceneName, Palette> = {
-  day: {
-    skyTop: [120, 189, 230],
-    skyMid: [172, 218, 241],
-    skyLow: [228, 243, 250],
-    sun: [255, 248, 222],
-    sunY: 0.14,
-    glow: 0.75,
-    seaTop: [104, 176, 206],
-    seaLow: [62, 136, 172],
-    foam: [255, 255, 255],
-    sandTop: [243, 229, 201],
-    sandLow: [228, 208, 170],
-    stars: 0,
-    moon: 0,
-    heading: [47, 79, 95],
-  },
-  sunset: {
-    skyTop: [104, 112, 176],
-    skyMid: [236, 150, 128],
-    skyLow: [255, 205, 150],
-    sun: [255, 170, 100],
-    sunY: HORIZON - 0.035,
-    glow: 1,
-    seaTop: [196, 140, 140],
-    seaLow: [86, 90, 136],
-    foam: [255, 226, 205],
-    sandTop: [232, 184, 146],
-    sandLow: [196, 140, 116],
-    stars: 0.15,
-    moon: 0,
-    heading: [47, 52, 80],
-  },
-  night: {
-    skyTop: [7, 14, 34],
-    skyMid: [18, 34, 70],
-    skyLow: [38, 58, 98],
-    sun: [255, 130, 90],
-    sunY: HORIZON + 0.12,
-    glow: 0,
-    seaTop: [20, 38, 70],
-    seaLow: [8, 18, 38],
-    foam: [170, 196, 230],
-    sandTop: [52, 58, 84],
-    sandLow: [30, 34, 54],
-    stars: 1,
-    moon: 1,
-    heading: [251, 248, 241],
-  },
-};
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-const rgb = (c: RGB, alpha = 1) =>
-  alpha === 1
-    ? `rgb(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0})`
-    : `rgba(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0}, ${alpha})`;
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
-function blend(a: Palette, b: Palette, t: number): Palette {
-  const out = {} as Palette;
-  for (const key of Object.keys(a) as (keyof Palette)[]) {
-    const va = a[key];
-    const vb = b[key];
-    (out as Record<string, unknown>)[key] = Array.isArray(va)
-      ? mix(va as RGB, vb as RGB, t)
-      : lerp(va as number, vb as number, t);
-  }
-  return out;
-}
-
-/** Deterministic star field so server and client markup match. */
-function makeStars(count: number) {
-  let seed = 23;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  return Array.from({ length: count }, () => ({
-    x: rand() * 100,
-    y: rand() * HORIZON * 92,
-    r: rand() < 0.12 ? 1.6 : 0.6 + rand() * 0.7,
-    d: (rand() * 4).toFixed(2),
-  }));
-}
-const STARS = makeStars(90);
-
-/** Photographs of the same beach at three times of day, cross-faded on scroll. */
-const PHOTOS: { scene: SceneName; src: string }[] = [
+const PHOTOS: { scene: "day" | "sunset" | "night"; src: string }[] = [
   { scene: "day", src: "/scenery/beach-day.webp" },
   { scene: "sunset", src: "/scenery/beach-sunset.webp" },
   { scene: "night", src: "/scenery/beach-night.webp" },
 ];
-const SCENE_ORDER: SceneName[] = ["day", "sunset", "night"];
+
+type ClipName = "day" | "daySunset" | "sunset" | "sunsetNight" | "night" | "fireworks";
+/* Each clip comes as a 1600×900 wide cut and a 608×1080 tall cut (the slice
+   of the frame that holds the sun and moon), so phones get a sharper,
+   lighter file. The right one is chosen on mount. */
+const CLIPS: { name: ClipName; file: string; poster: string; loop: boolean }[] = [
+  { name: "day", file: "day-loop", poster: "/scenery/beach-day.webp", loop: true },
+  { name: "daySunset", file: "day-to-sunset", poster: "/scenery/beach-day.webp", loop: false },
+  { name: "sunset", file: "sunset-loop", poster: "/scenery/beach-sunset.webp", loop: true },
+  { name: "sunsetNight", file: "sunset-to-night", poster: "/scenery/beach-sunset.webp", loop: false },
+  { name: "night", file: "night-loop", poster: "/scenery/beach-night.webp", loop: true },
+  { name: "fireworks", file: "fireworks", poster: "/scenery/beach-night.webp", loop: false },
+];
+const TALL_QUERY = "(max-aspect-ratio: 1/1)";
+
+/** The loop that holds each stage, and the clip that carries you into it. */
+const LOOP_FOR: ClipName[] = ["day", "sunset", "night", "night"];
+const INTO: (ClipName | null)[] = [null, "daySunset", "sunsetNight", "fireworks"];
+const FIREWORKS_PAUSE_MS = 3500;
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const rgb = (c: RGB) => `rgb(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0})`;
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 type Props = {
   id?: string;
@@ -138,31 +68,166 @@ type Props = {
 
 export function SkyScene({ children, className, ...rest }: Props) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const finaleRef = useRef(false);
-  const fireworksRef = useRef<{ setActive: (on: boolean) => void } | null>(null);
+  const videoRefs = useRef<Partial<Record<ClipName, HTMLVideoElement | null>>>({});
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+    const videos = videoRefs.current;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let stops: { p: number; scene: SceneName }[] = [];
+    // Pick the wide or tall cut for this screen.
+    const tall = window.matchMedia(TALL_QUERY).matches;
+    if (!reduceMotion) {
+      for (const c of CLIPS) {
+        const v = videos[c.name];
+        if (v) v.src = `/scenery/${c.file}${tall ? "-tall" : ""}.mp4`;
+      }
+    }
+
+    /* ---------------- scroll → stage + colours ---------------- */
+
+    let marks: { p: number; stage: number }[] = [];
     let frame = 0;
 
     const measure = () => {
       const vh = window.innerHeight;
       const top = section.getBoundingClientRect().top + window.scrollY;
       const range = Math.max(1, section.offsetHeight - vh);
-      const marks = Array.from(section.querySelectorAll<HTMLElement>("[data-scene]")).map((el) => {
+      marks = Array.from(section.querySelectorAll<HTMLElement>("[data-scene]")).map((el) => {
         const r = el.getBoundingClientRect();
-        const centre = r.top + window.scrollY + r.height / 2 - top;
-        // Progress at which this stop's centre crosses ~55% of the viewport.
-        const p = Math.min(1, Math.max(0, (centre - vh * 0.55) / range));
-        return { p, scene: el.dataset.scene as SceneName };
+        // A stop "arrives" as its top edge reaches ~70% down the screen, so the
+        // transition plays while the card slides into view.
+        const arrive = r.top + window.scrollY - top - vh * 0.7;
+        return {
+          p: Math.min(1, Math.max(0, arrive / range)),
+          stage: Math.max(0, STAGES.indexOf(el.dataset.scene as SceneName)),
+        };
       });
-      stops = marks.length
-        ? [{ p: 0, scene: marks[0].scene }, ...marks, { p: 1, scene: marks[marks.length - 1].scene }]
-        : [{ p: 0, scene: "day" }, { p: 1, scene: "night" }];
     };
+
+    const stageAt = (progress: number) => {
+      let stage = 0;
+      for (const m of marks) if (progress >= m.p) stage = Math.max(stage, m.stage);
+      return stage;
+    };
+
+    /* ---------------- clip playback ---------------- */
+
+    let visualStage = 0; // what the screen currently shows
+    let targetStage = 0; // what the scroll position asks for
+    let playing: ClipName | null = null; // a transition in progress
+    let videoOK = !reduceMotion;
+    let started = false;
+    let fireworksTimer = 0;
+
+    const all = () => CLIPS.map((c) => videos[c.name]).filter(Boolean) as HTMLVideoElement[];
+
+    const give_up = () => {
+      videoOK = false;
+      section.dataset.video = "off";
+      all().forEach((v) => v.pause());
+    };
+
+    const play = (v: HTMLVideoElement, from0: boolean) => {
+      if (from0) v.currentTime = 0;
+      const p = v.play();
+      if (p) p.catch(() => give_up());
+    };
+
+    /** Put one clip on top: `cut` is a quick 0.35s blend for hand-offs between
+     *  clips of the same moment; otherwise a slower cross-fade. */
+    const show = (name: ClipName, cut: boolean) => {
+      for (const c of CLIPS) {
+        const v = videos[c.name];
+        if (!v) continue;
+        const on = c.name === name;
+        v.dataset.cut = cut ? "1" : "0";
+        v.dataset.on = on ? "1" : "0";
+      }
+      // Pause what is hidden once it has faded out, to spare phone batteries.
+      window.setTimeout(() => {
+        for (const c of CLIPS) {
+          const v = videos[c.name];
+          if (v && v.dataset.on !== "1" && !v.paused) v.pause();
+        }
+      }, cut ? 450 : 700);
+    };
+
+    const settle = (stage: number, cut: boolean) => {
+      visualStage = stage;
+      playing = null;
+      const loop = videos[LOOP_FOR[stage]];
+      if (!loop) return;
+      play(loop, true);
+      show(LOOP_FOR[stage], cut);
+      scheduleFireworks();
+    };
+
+    const scheduleFireworks = () => {
+      window.clearTimeout(fireworksTimer);
+      if (visualStage === 3 && targetStage === 3) {
+        fireworksTimer = window.setTimeout(() => {
+          if (visualStage === 3 && targetStage === 3 && !playing) runInto(3);
+        }, FIREWORKS_PAUSE_MS);
+      }
+    };
+
+    const runInto = (stage: number) => {
+      const name = INTO[stage];
+      const clip = name ? videos[name] : null;
+      if (!name || !clip) return settle(stage, false);
+      playing = name;
+      clip.onended = () => {
+        clip.onended = null;
+        if (playing !== name) return;
+        settle(stage, true); // the transition ends on the loop's opening frame
+        advance();
+      };
+      play(clip, true);
+      show(name, true); // the transition opens on the current loop's frame
+    };
+
+    const advance = () => {
+      if (!videoOK || playing) return;
+      if (targetStage > visualStage + 1) {
+        // Scrolled past a whole stop: fade straight to the scene just before
+        // where they landed, then play only the last transition.
+        settle(targetStage - 1, false);
+        window.setTimeout(advance, 650);
+      } else if (targetStage > visualStage) {
+        runInto(visualStage + 1);
+      } else if (targetStage < visualStage) {
+        settle(targetStage, false);
+      } else {
+        scheduleFireworks();
+      }
+    };
+
+    const setTarget = (stage: number) => {
+      if (stage === targetStage && started) return;
+      targetStage = stage;
+      if (!videoOK) return;
+      if (!started) {
+        started = true;
+        settle(stage, true);
+        return;
+      }
+      // Scrolling back mid-transition: abandon it and fade to where they are.
+      if (playing && stage < visualStage + 1) {
+        const clip = videos[playing];
+        if (clip) {
+          clip.onended = null;
+          clip.pause();
+        }
+        playing = null;
+        settle(stage, false);
+        return;
+      }
+      advance();
+    };
+
+    /* ---------------- per-frame paint ---------------- */
 
     const paint = () => {
       frame = 0;
@@ -171,44 +236,24 @@ export function SkyScene({ children, className, ...rest }: Props) {
       const range = Math.max(1, section.offsetHeight - vh);
       const progress = Math.min(1, Math.max(0, -rect.top / range));
 
+      // Text colour eases between the stops on either side.
       let i = 0;
-      while (i < stops.length - 2 && progress > stops[i + 1].p) i++;
-      const a = stops[i];
-      const b = stops[i + 1];
+      while (i < marks.length - 1 && progress > marks[i + 1].p) i++;
+      const a = marks[i] ?? { p: 0, stage: 0 };
+      const b = marks[i + 1] ?? a;
       const t = b.p === a.p ? 1 : smooth(Math.min(1, Math.max(0, (progress - a.p) / (b.p - a.p))));
-      const s = blend(SCENES[a.scene], SCENES[b.scene], t);
+      const ha = LOOKS[STAGES[a.stage]].heading;
+      const hb = LOOKS[STAGES[b.stage]].heading;
+      section.style.setProperty("--sky-ink", rgb([lerp(ha[0], hb[0], t), lerp(ha[1], hb[1], t), lerp(ha[2], hb[2], t)]));
 
-      const st = section.style;
-      st.setProperty("--sky-top", rgb(s.skyTop));
-      st.setProperty("--sky-mid", rgb(s.skyMid));
-      st.setProperty("--sky-low", rgb(s.skyLow));
-      st.setProperty("--sun", rgb(s.sun));
-      st.setProperty("--sun-glow", rgb(s.sun, 0.55 * s.glow));
-      st.setProperty("--sun-y", `${(s.sunY * 100).toFixed(2)}%`);
-      st.setProperty("--glint", String(Math.max(0, s.glow) * 0.85));
-      st.setProperty("--sea-top", rgb(s.seaTop));
-      st.setProperty("--sea-low", rgb(s.seaLow));
-      st.setProperty("--foam", rgb(s.foam));
-      st.setProperty("--sand-top", rgb(s.sandTop));
-      st.setProperty("--sand-low", rgb(s.sandLow));
-      st.setProperty("--stars", s.stars.toFixed(3));
-      st.setProperty("--moon", (s.moon * s.moon * s.moon).toFixed(3));
-      st.setProperty("--sky-ink", rgb(s.heading));
+      // Photo fallback follows the same stages.
+      const level = Math.min(2, a.stage + (Math.min(2, b.stage) - Math.min(2, a.stage)) * t);
+      section.style.setProperty("--photo-sunset", Math.min(1, Math.max(0, level)).toFixed(3));
+      section.style.setProperty("--photo-night", Math.min(1, Math.max(0, level - 1)).toFixed(3));
 
-      // Photos stack day < sunset < night; each later photo fades in over the one before.
-      const ia = SCENE_ORDER.indexOf(a.scene);
-      const ib = SCENE_ORDER.indexOf(b.scene);
-      const level = ia + (ib - ia) * t; // 0 = day, 1 = sunset, 2 = night
-      st.setProperty("--photo-sunset", Math.min(1, Math.max(0, level)).toFixed(3));
-      st.setProperty("--photo-night", Math.min(1, Math.max(0, level - 1)).toFixed(3));
-
-      // Fireworks start once the last stop has fully turned to night.
-      const last = stops[stops.length - 2];
-      const finale = progress >= last.p - 0.02 && rect.bottom > 0 && rect.top < vh;
-      if (finale !== finaleRef.current) {
-        finaleRef.current = finale;
-        fireworksRef.current?.setActive(finale);
-      }
+      const visible = rect.bottom > 0 && rect.top < vh;
+      if (visible) setTarget(stageAt(progress));
+      else if (videoOK && started) all().forEach((v) => v.pause());
     };
 
     const request = () => {
@@ -219,19 +264,46 @@ export function SkyScene({ children, className, ...rest }: Props) {
       request();
     };
 
+    // Start loading the film once the section is close.
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          all().forEach((v) => {
+            if (v.preload !== "auto") v.preload = "auto";
+          });
+          io.disconnect();
+        }
+      },
+      { rootMargin: "150% 0px" },
+    );
+    io.observe(section);
+
+    if (reduceMotion) section.dataset.video = "off";
+
     measure();
     paint();
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", onResize);
-    // Reveal animations and web fonts shift layout after first paint.
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
     ro?.observe(section);
+    // Coming back to the tab: resume whatever should be on screen.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible" && videoOK && started && !playing) settle(visualStage, true);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
       ro?.disconnect();
+      io.disconnect();
+      window.clearTimeout(fireworksTimer);
       if (frame) cancelAnimationFrame(frame);
+      all().forEach((v) => {
+        v.onended = null;
+        v.pause();
+      });
     };
   }, []);
 
@@ -247,23 +319,27 @@ export function SkyScene({ children, className, ...rest }: Props) {
               sizes="100vw"
               quality={80}
               priority={i === 0}
-              className={styles.photoImg}
+              className={styles.media}
             />
           </div>
         ))}
-        <svg className={styles.stars} viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-          {STARS.map((s, i) => (
-            <circle
-              key={i}
-              cx={s.x}
-              cy={s.y}
-              r={s.r * 0.12}
-              className={styles.star}
-              style={{ animationDelay: `${s.d}s` }}
-            />
-          ))}
-        </svg>
-        <Fireworks ref={fireworksRef} className={styles.fireworks} horizon={HORIZON} />
+        {CLIPS.map((clip, i) => (
+          <video
+            key={clip.name}
+            ref={(el) => {
+              videoRefs.current[clip.name] = el;
+            }}
+            className={`${styles.media} ${styles.video}`}
+            poster={clip.poster}
+            muted
+            playsInline
+            loop={clip.loop}
+            preload={i < 2 ? "auto" : "metadata"}
+            disablePictureInPicture
+            tabIndex={-1}
+            data-on={i === 0 ? "1" : "0"}
+          />
+        ))}
         <div className={styles.shade} />
       </div>
 
