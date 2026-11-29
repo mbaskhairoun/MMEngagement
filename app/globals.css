@@ -185,3 +185,76 @@ textarea {
 .skip-link:focus {
   top: 1rem;
 }
+
+/* The page follows the wedding day: daylight at the top, the filmed evening in
+   the middle, and night from the fireworks to the footer. `.night` re-tints
+   the tokens for everything after the film; `.paper` restores the daylight
+   tokens for cards that sit on it like lit invitations. */
+.night {
+  --night-900: #171f38;
+  --night-800: #1c2542;
+  --night-700: #222c4b;
+  --champagne: #ecd9b0;
+
+  --cream-100: var(--night-800);
+  --cream-50: var(--night-700);
+  --sea-50: var(--night-800);
+  --sea-100: var(--night-900);
+  --sea-500: #a9c6dc;
+  --sea-700: var(--champagne);
+  --ink: #f1ece0;
+  --ink-soft: #b9c3d6;
+
+  --bg: var(--cream-100);
+  --surface: var(--cream-50);
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --accent: var(--sea-700);
+  --line: rgba(236, 217, 176, 0.2);
+  --line-strong: rgba(236, 217, 176, 0.4);
+  --focus: var(--champagne);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+
+  /* A sparse, fixed star field for open stretches of night */
+  --stars:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 253, 243, 0.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 31% 62%, rgba(255, 253, 243, 0.6) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 47% 9%, rgba(255, 253, 243, 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 41%, rgba(255, 253, 243, 0.5) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 73% 77%, rgba(255, 253, 243, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 23%, rgba(255, 253, 243, 0.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 94% 55%, rgba(255, 253, 243, 0.5) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 6% 84%, rgba(255, 253, 243, 0.6) 50%, transparent 51%);
+
+  color: var(--text);
+}
+
+.night ::selection {
+  background: var(--champagne);
+  color: #1c2542;
+}
+
+.paper {
+  --cream-100: #fbf8f1;
+  --cream-50: #fffdf8;
+  --sea-50: #eef5f9;
+  --sea-100: #dcebf3;
+  --sea-500: #5f8faa;
+  --sea-700: #3c6b85;
+  --ink: #2f4f5f;
+  --ink-soft: #5b7482;
+  --bg: var(--cream-100);
+  --surface: var(--cream-50);
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --accent: var(--sea-700);
+  --line: rgba(95, 143, 170, 0.28);
+  --line-strong: rgba(60, 107, 133, 0.45);
+  --focus: var(--sea-500);
+  color: var(--text);
+  /* Lantern-lit against the night */
+  box-shadow:
+    0 0 0 1px rgba(236, 217, 176, 0.3),
+    0 0 70px -18px rgba(255, 224, 170, 0.4),
+    0 28px 56px -28px rgba(0, 0, 0, 0.7);
+}

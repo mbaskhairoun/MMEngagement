@@ -14,18 +14,33 @@ function wavePath(baseline: number, amplitude: number, height: number): string {
   return `${d} V${height} H0 Z`;
 }
 
+/* A single cream swell carries the film into the page below. */
 const LAYERS = [
-  { d: wavePath(70, 26, 180), fill: "var(--sea-200)", opacity: 0.55, className: styles.layerBack },
-  { d: wavePath(104, 20, 180), fill: "var(--sea-100)", opacity: 0.9, className: styles.layerMid },
-  { d: wavePath(136, 14, 180), fill: "var(--cream-100)", opacity: 1, className: styles.layerFront },
+  { d: wavePath(120, 16, 180), fill: "var(--cream-100)", opacity: 0.55, className: styles.layerMid },
+  { d: wavePath(142, 12, 180), fill: "var(--cream-100)", opacity: 1, className: styles.layerFront },
 ];
 
 export function Hero() {
   const { couple, date, rsvp } = wedding;
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={styles.wash} aria-hidden="true" />
-      <div className={styles.sun} aria-hidden="true" />
+      {/* The same midday shore the timeline later plays through to night */}
+      <div className={styles.film} aria-hidden="true">
+        <video
+          className={styles.filmVideo}
+          poster="/scenery/beach-day.webp"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          tabIndex={-1}
+        >
+          <source src="/scenery/day-loop-tall.mp4" type="video/mp4" media="(max-aspect-ratio: 1/1)" />
+          <source src="/scenery/day-loop.mp4" type="video/mp4" />
+        </video>
+      </div>
 
       <div className={styles.content}>
         <Monogram size={132} priority decorative className={styles.monogram} />

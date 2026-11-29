@@ -44,3 +44,20 @@
   color: var(--ink);
   font-size: var(--fs-base);
 }
+
+/* Inside a Reveal, the hairline rule opens outward from the wave */
+.rule > span {
+  transition: transform 1.2s var(--ease-slow) 0.35s;
+}
+
+.rule > span:first-child {
+  transform-origin: right center;
+}
+
+.rule > span:last-child {
+  transform-origin: left center;
+}
+
+:global([data-visible="false"]) .rule > span {
+  transform: scaleX(0);
+}

@@ -20,13 +20,15 @@ export default function HomePage() {
       {/* Into the beach scene (midday sky) and back out from the night sand */}
       <Wave top="var(--sea-50)" bottom="#5ca0e5" flip crest={false} />
       <TheDay />
-      <Wave top="#2a3449" bottom="var(--sea-50)" />
-      <TravelStay />
-      <Wave top="var(--sea-50)" bottom="var(--cream-100)" flip />
-      <DressCode />
-      <Gallery />
-      <Wave top="var(--cream-100)" bottom="var(--sea-100)" />
-      <RsvpSection />
+      {/* After the fireworks the page stays in the night */}
+      <div className="night">
+        <Wave top="#2a3449" bottom="var(--sea-50)" crest={false} />
+        <TravelStay />
+        <DressCode />
+        <Gallery />
+        <Wave top="var(--cream-100)" bottom="var(--sea-100)" crest={false} />
+        <RsvpSection />
+      </div>
     </SiteShell>
   );
 }

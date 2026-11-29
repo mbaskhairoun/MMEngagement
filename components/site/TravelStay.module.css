@@ -1,18 +1,12 @@
 .section {
   position: relative;
   padding: var(--section-y) var(--gutter);
-  background:
-    radial-gradient(40% 50% at 85% 20%, rgba(255, 253, 248, 0.75), transparent 70%),
-    radial-gradient(45% 55% at 10% 85%, rgba(185, 215, 230, 0.45), transparent 70%),
-    var(--sea-50);
-}
-
-.section {
+  background: var(--sea-50);
   overflow: hidden;
   isolation: isolate;
 }
 
-/* A whisper of a photograph beneath a sea-mist veil */
+/* The couple's photograph, barely there under the night */
 .backdrop {
   position: absolute;
   inset: 0;
@@ -22,17 +16,15 @@
 .backdropImg {
   object-fit: cover;
   object-position: 50% 30%;
-  filter: saturate(0.45) blur(2px);
-  opacity: 0.42;
+  filter: saturate(0.3) blur(2px);
+  opacity: 0.22;
 }
 
 .backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(40% 50% at 85% 20%, rgba(255, 253, 248, 0.6), transparent 70%),
-    linear-gradient(180deg, rgba(238, 245, 249, 0.9) 0%, rgba(238, 245, 249, 0.86) 45%, rgba(238, 245, 249, 0.96) 100%);
+  background: linear-gradient(180deg, var(--sea-50) 0%, rgba(28, 37, 66, 0.82) 35%, rgba(28, 37, 66, 0.9) 70%, var(--cream-100) 100%);
 }
 
 .inner {
@@ -50,7 +42,7 @@
   padding: 1.1rem 1.4rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.75);
+  background: var(--cream-50);
   color: var(--ink);
 }
 
@@ -109,7 +101,6 @@
   border: 1px solid var(--line);
   border-radius: 50% 50% var(--radius) var(--radius) / 4.5rem 4.5rem var(--radius) var(--radius);
   text-align: center;
-  box-shadow: var(--shadow-soft);
 }
 
 .icon {

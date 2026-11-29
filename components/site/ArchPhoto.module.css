@@ -48,3 +48,23 @@
 .frame:hover.left::after {
   transform: translate(calc(clamp(5px, 0.8vw, 9px) * -1), clamp(5px, 0.8vw, 9px));
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .img {
+      scale: 1.12;
+      animation: archDrift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    @keyframes archDrift {
+      from {
+        translate: 0 -4.5%;
+      }
+      to {
+        translate: 0 4.5%;
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ import styles from "./Footer.module.css";
 export function Footer() {
   const { couple, date } = wedding;
   return (
-    <footer className={styles.footer}>
+    <footer className={`${styles.footer} night`}>
       <svg className={styles.wave} viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
         <path
           d="M0 20c120 0 120-12 240-12s120 12 240 12 120-12 240-12 120 12 240 12 120-12 240-12 120 12 240 12"
@@ -16,7 +16,7 @@ export function Footer() {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
-      <Monogram size={64} decorative className={styles.monogram} />
+      <Monogram size={64} tone="cream" decorative className={styles.monogram} />
       <p className={styles.script}>With love</p>
       <p className={styles.names}>
         {couple.bride} <span>&amp;</span> {couple.groom}

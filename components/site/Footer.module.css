@@ -5,7 +5,7 @@
   text-align: center;
   gap: 0.6rem;
   padding: clamp(3rem, 6vw, 5rem) var(--gutter) clamp(2rem, 4vw, 3rem);
-  background: var(--sea-50);
+  background: var(--stars, none), linear-gradient(180deg, var(--sea-50), var(--sea-100));
 }
 
 .wave {

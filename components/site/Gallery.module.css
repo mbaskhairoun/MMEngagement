@@ -2,7 +2,6 @@
   position: relative;
   padding: var(--section-y) var(--gutter) calc(var(--section-y) + 3rem);
   background: var(--cream-100);
-  border-top: 1px solid var(--line);
 }
 
 .inner {

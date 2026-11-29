@@ -7,46 +7,55 @@
   padding: clamp(5rem, 12vh, 8rem) var(--gutter) clamp(9rem, 22vh, 13rem);
   overflow: hidden;
   isolation: isolate;
+  background: var(--sea-100);
+}
+
+/* The film, under a cream haze that thins toward the water */
+.film {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/scenery/beach-day.webp") 22% 50% / cover no-repeat;
+}
+
+.filmVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: filmIn 2.4s var(--ease-slow) both;
+}
+
+.film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     180deg,
-    var(--cream-50) 0%,
-    var(--cream-100) 38%,
-    var(--sea-50) 68%,
-    var(--sea-100) 100%
+    rgba(251, 248, 241, 0.95) 0%,
+    rgba(251, 248, 241, 0.9) 42%,
+    rgba(251, 248, 241, 0.78) 62%,
+    rgba(251, 248, 241, 0.3) 80%,
+    rgba(251, 248, 241, 0) 94%
   );
 }
 
-/* Watercolour washes */
-.wash {
-  position: absolute;
-  inset: -10%;
-  z-index: -2;
-  background:
-    radial-gradient(42% 34% at 14% 22%, rgba(220, 235, 243, 0.85), transparent 70%),
-    radial-gradient(38% 30% at 88% 66%, rgba(185, 215, 230, 0.55), transparent 72%),
-    radial-gradient(30% 26% at 70% 12%, rgba(244, 238, 226, 0.9), transparent 70%),
-    radial-gradient(55% 40% at 50% 100%, rgba(143, 184, 207, 0.35), transparent 70%);
-  filter: blur(8px);
-  animation: drift 26s var(--ease) infinite alternate;
+@keyframes filmIn {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-/* A low, hazy sun — sand and cream, no gold */
-.sun {
-  position: absolute;
-  z-index: -1;
-  width: clamp(16rem, 42vw, 34rem);
-  aspect-ratio: 1;
-  left: 50%;
-  bottom: clamp(5rem, 16vh, 9rem);
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 55%,
-    rgba(255, 253, 248, 0.95) 0%,
-    rgba(244, 238, 226, 0.75) 35%,
-    rgba(232, 220, 196, 0.25) 60%,
-    transparent 72%
-  );
+@media (prefers-reduced-motion: reduce) {
+  .filmVideo {
+    display: none;
+  }
 }
 
 .content {
@@ -56,8 +65,17 @@
   align-items: center;
   text-align: center;
   max-width: 60rem;
-  animation: rise 1.6s var(--ease-slow) both;
 }
+
+.content > * {
+  animation: rise 1.4s var(--ease-slow) both;
+}
+.content > :nth-child(1) { animation-delay: 0.15s; }
+.content > :nth-child(2) { animation-delay: 0.35s; }
+.content > :nth-child(3) { animation-delay: 0.5s; }
+.content > :nth-child(4) { animation-delay: 0.8s; }
+.content > :nth-child(5) { animation-delay: 0.95s; }
+.content > :nth-child(6) { animation-delay: 1.15s; }
 
 .monogram {
   width: clamp(88px, 22vw, 132px);
@@ -256,9 +274,6 @@
   animation: tide linear infinite;
 }
 
-.layerBack {
-  animation-duration: 48s;
-}
 .layerMid {
   animation-duration: 34s;
   animation-direction: reverse;
@@ -273,15 +288,6 @@
   }
   to {
     transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: translate3d(-1.5%, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(1.5%, -1%, 0) scale(1.04);
   }
 }
 
@@ -308,7 +314,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .layer,
-  .wash,
   .cueLine::after {
     animation: none;
   }

@@ -74,7 +74,7 @@ export function TravelStay() {
           />
         </Reveal>
 
-        <Reveal className={styles.tip} delay={80}>
+        <Reveal className={`${styles.tip} paper`} delay={80}>
           <span className={styles.tipIcon} aria-hidden="true">
             <ClockIcon size={26} />
           </span>
@@ -87,7 +87,7 @@ export function TravelStay() {
 
         <ul className={styles.grid}>
           {cards.map(({ icon: Icon, title, body }, i) => (
-            <Reveal as="li" key={title} className={styles.card} delay={120 + i * 120}>
+            <Reveal as="li" key={title} className={`${styles.card} paper`} delay={120 + i * 120}>
               <span className={styles.icon} aria-hidden="true">
                 <Icon size={34} />
               </span>

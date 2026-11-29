@@ -1,7 +1,7 @@
 .section {
   position: relative;
   padding: var(--section-y) var(--gutter);
-  background: var(--cream-100);
+  background: var(--stars, none), var(--cream-100);
   overflow: hidden;
 }
 
@@ -63,8 +63,8 @@
   width: clamp(3rem, 9vw, 4rem);
   aspect-ratio: 3 / 4;
   border-radius: 999px 999px 6px 6px;
-  border: 1px solid rgba(60, 107, 133, 0.22);
-  box-shadow: 0 10px 22px -16px rgba(47, 79, 95, 0.55);
+  border: 1px solid rgba(255, 253, 248, 0.25);
+  box-shadow: 0 14px 26px -14px rgba(0, 0, 0, 0.6);
   transition: transform 0.9s var(--ease-slow);
   transition-delay: calc(var(--i) * 40ms);
 }

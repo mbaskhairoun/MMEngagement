@@ -21,7 +21,7 @@ export function RsvpSection() {
           />
         </Reveal>
         <Reveal delay={120}>
-          <div className={styles.card}>
+          <div className={`${styles.card} paper`}>
             <RsvpFlow />
           </div>
         </Reveal>
