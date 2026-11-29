@@ -17,9 +17,10 @@ export default function HomePage() {
       <Welcome />
       <Wave top="var(--cream-100)" bottom="var(--sea-50)" />
       <Countdown />
-      <Wave top="var(--sea-50)" bottom="var(--cream-100)" flip />
+      {/* Into the beach scene (midday sky) and back out from the night sand */}
+      <Wave top="var(--sea-50)" bottom="#78bde6" flip crest={false} />
       <TheDay />
-      <Wave top="var(--cream-100)" bottom="var(--sea-50)" />
+      <Wave top="#1e2236" bottom="var(--sea-50)" />
       <TravelStay />
       <Wave top="var(--sea-50)" bottom="var(--cream-100)" flip />
       <DressCode />

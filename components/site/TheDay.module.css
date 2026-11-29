@@ -1,12 +1,26 @@
+/* "The day" — the timeline sits on the beach scene from SkyScene. Each stop
+   is roughly a screen tall so the light has room to change between them. */
+
 .section {
-  position: relative;
-  background: var(--cream-100);
-  padding: var(--section-y) var(--gutter);
+  color: var(--sky-ink);
 }
 
 .inner {
   max-width: 50rem;
   margin: 0 auto;
+  padding: var(--section-y) var(--gutter) 0;
+}
+
+.heading {
+  min-height: 52vh;
+  display: grid;
+  align-content: start;
+}
+
+.heading :global(.eyebrow),
+.heading h2,
+.heading p {
+  color: var(--sky-ink);
 }
 
 .timeline {
@@ -14,19 +28,31 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: clamp(2rem, 4vw, 3rem);
 }
 
-/* The hairline rail */
+/* The hairline rail, now a soft line of light down the sky */
 .timeline::before {
   content: "";
   position: absolute;
-  top: 1.75rem;
-  bottom: 1.75rem;
+  top: 30vh;
+  bottom: 30vh;
   left: calc(1.75rem - 0.5px);
   width: 1px;
-  background: linear-gradient(180deg, var(--sea-300), var(--sea-200) 50%, var(--sea-300));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.75) 12%,
+    rgba(255, 255, 255, 0.55) 88%,
+    rgba(255, 255, 255, 0)
+  );
+}
+
+.stop {
+  min-height: 92vh;
+  display: grid;
+  /* Sit cards in the sky, above the waterline */
+  align-content: start;
+  padding-top: 8vh;
 }
 
 .item {
@@ -48,16 +74,23 @@
   background: var(--cream-50);
   border: 1px solid var(--sea-300);
   color: var(--sea-700);
-  box-shadow: 0 0 0 6px var(--cream-100);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.28),
+    0 10px 24px -10px rgba(10, 20, 40, 0.45);
 }
 
 .card {
   position: relative;
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  background: var(--cream-50);
-  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.92);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgba(20, 30, 50, 0.06),
+    0 24px 50px -24px rgba(10, 20, 40, 0.45);
   transition:
     transform 0.9s var(--ease-slow),
     box-shadow 0.9s var(--ease-slow);
@@ -66,8 +99,16 @@
 .card:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 1px 2px rgba(47, 79, 95, 0.04),
-    0 24px 48px -26px rgba(60, 107, 133, 0.4);
+    0 1px 2px rgba(20, 30, 50, 0.06),
+    0 30px 60px -26px rgba(10, 20, 40, 0.55);
+}
+
+/* Lanterns at night: a warm glow around the last card */
+.stop[data-scene="night"] .card {
+  box-shadow:
+    0 0 0 1px rgba(255, 236, 190, 0.35),
+    0 0 60px -10px rgba(255, 220, 160, 0.45),
+    0 24px 50px -24px rgba(0, 0, 0, 0.6);
 }
 
 .time {
@@ -131,9 +172,15 @@
   background-size: 100% 1px;
 }
 
-/* Add to calendar */
+/* Finale: open night sky for the fireworks, "save the date" on the sand */
+.finale {
+  min-height: 100vh;
+  display: grid;
+  align-content: end;
+  padding-bottom: clamp(1.5rem, 5vh, 3rem);
+}
+
 .calendar {
-  margin-top: clamp(3rem, 6vw, 4.5rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -145,10 +192,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--sea-700);
+  color: var(--cream-50);
   font-family: var(--font-display);
   font-style: italic;
   font-size: var(--fs-lg);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
 }
 
 .calendarLinks {
@@ -164,7 +212,7 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0.7rem 1.5rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 999px;
   background: var(--cream-50);
   color: var(--sea-700);
@@ -181,6 +229,12 @@
 
 .calButton:hover {
   background: var(--white);
-  border-color: var(--sea-500);
-  box-shadow: var(--glow);
+  border-color: var(--sea-200);
+  box-shadow: 0 0 0 6px rgba(255, 236, 190, 0.25), 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop {
+    min-height: 70vh;
+  }
 }

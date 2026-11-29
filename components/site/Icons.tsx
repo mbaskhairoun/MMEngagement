@@ -124,3 +124,25 @@ export function ArrowIcon(props: IconProps) {
     </Base>
   );
 }
+
+export function CocktailIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M10 10h28L24 26z" />
+      <path d="M24 26v14M17 42h14" />
+      <path d="M13.5 14h21" />
+      <circle cx="33" cy="7" r="3" />
+      <path d="M31 9.5 28 14" />
+    </Base>
+  );
+}
+
+export function MoonStarsIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M30 9a14 14 0 1 0 9 22A12 12 0 0 1 30 9z" />
+      <path d="M37 8v5M34.5 10.5h5" />
+      <path d="M41 18v3M39.5 19.5h3" />
+    </Base>
+  );
+}
