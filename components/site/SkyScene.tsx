@@ -53,7 +53,12 @@ const TALL_QUERY = "(max-aspect-ratio: 1/1)";
 /** The loop that holds each stage, and the clip that carries you into it. */
 const LOOP_FOR: ClipName[] = ["day", "sunset", "night", "night"];
 const INTO: (ClipName | null)[] = [null, "daySunset", "sunsetNight", "fireworks"];
-const FIREWORKS_PAUSE_MS = 3500;
+/** Each transition's last half second is blended (in the file itself) into the
+ *  opening of the loop it leads to, so the loop picks up from this point on the
+ *  very frame the transition ends on. */
+const HANDOFF_S = 0.5;
+/** Calm sea between firework shows; the next show starts on the loop's wrap. */
+const FIREWORKS_PAUSE_MS = 1500;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const rgb = (c: RGB) => `rgb(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0})`;
@@ -150,7 +155,7 @@ export function SkyScene({ children, className, ...rest }: Props) {
     };
 
     const play = (v: HTMLVideoElement, from0: boolean) => {
-      if (from0) v.currentTime = 0;
+      if (from0 && v.currentTime !== 0) v.currentTime = 0;
       const p = v.play();
       if (!p) return;
       p.catch((err: DOMException) => {
@@ -200,12 +205,13 @@ export function SkyScene({ children, className, ...rest }: Props) {
       }, cut ? 450 : 700);
     };
 
-    const settle = (stage: number, cut: boolean) => {
+    const settle = (stage: number, cut: boolean, handoff = false) => {
       visualStage = stage;
       playing = null;
       const loop = videos[LOOP_FOR[stage]];
       if (!loop) return;
-      play(loop, true);
+      // After a transition the loop is already parked on the matching frame.
+      play(loop, !handoff);
       show(LOOP_FOR[stage], cut);
       scheduleFireworks();
     };
@@ -213,8 +219,14 @@ export function SkyScene({ children, className, ...rest }: Props) {
     const scheduleFireworks = () => {
       window.clearTimeout(fireworksTimer);
       if (visualStage === 3 && targetStage === 3) {
-        fireworksTimer = window.setTimeout(() => {
+        const launch = () => {
           if (visualStage === 3 && targetStage === 3 && !playing) runInto(3);
+        };
+        fireworksTimer = window.setTimeout(() => {
+          // The show opens on the same frame the night loop wraps on, so wait for the wrap.
+          const loop = videos[LOOP_FOR[3]];
+          const left = loop && loop.duration ? loop.duration - loop.currentTime : 0;
+          fireworksTimer = window.setTimeout(launch, Math.max(0, left * 1000 - 60));
         }, FIREWORKS_PAUSE_MS);
       }
     };
@@ -224,10 +236,21 @@ export function SkyScene({ children, className, ...rest }: Props) {
       const clip = name ? videos[name] : null;
       if (!name || !clip) return settle(stage, false);
       playing = name;
+      // Park the next loop on the frame this clip ends on, ready to take over.
+      const next = videos[LOOP_FOR[stage]];
+      const park = () => {
+        if (!next || playing !== name) return;
+        next.pause();
+        next.currentTime = HANDOFF_S;
+      };
+      // If that loop is the one on screen now (fireworks over the night sea),
+      // let it blend out first.
+      if (next === videos[LOOP_FOR[visualStage]]) window.setTimeout(park, 500);
+      else park();
       clip.onended = () => {
         clip.onended = null;
         if (playing !== name) return;
-        settle(stage, true); // the transition ends on the loop's opening frame
+        settle(stage, true, true);
         advance();
       };
       play(clip, true);
