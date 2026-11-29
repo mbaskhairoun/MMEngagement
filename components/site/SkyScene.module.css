@@ -115,8 +115,7 @@
 }
 
 /* Thick at the top, thinning to the water: the hero's view of the sea */
-.hazeHero,
-.hazeVeil {
+.hazeHero {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -132,13 +131,6 @@
     rgba(251, 248, 241, 0.3) 80%,
     rgba(251, 248, 241, 0) 94%
   );
-}
-
-/* An even veil once the reading starts, so text sits on soft cream while the
-   waves still move through it */
-.hazeVeil {
-  opacity: var(--haze-veil, 0);
-  background: rgba(251, 248, 241, 0.74);
 }
 
 /* The film fades up from cream on first load */

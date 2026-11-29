@@ -116,15 +116,13 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
     };
     let timelineTop = 0;
 
-    /* The cream haze over the prelude: thin at first (the hero shows the water),
-       even through the welcome and countdown, then lifting as the timeline arrives. */
+    /* The cream haze over the prelude: the hero's haze (thick at the top,
+       clear over the water) holds steady, then lifts as the timeline arrives. */
     const paintHaze = (y: number) => {
       if (!hasPrelude) return;
       const vh = window.innerHeight;
-      const veil = clamp01(y / (vh * 0.75));
       const lift = clamp01((timelineTop - vh * 0.25 - y) / (vh * 0.75));
       section.style.setProperty("--haze-hero", lift.toFixed(3));
-      section.style.setProperty("--haze-veil", (veil * lift).toFixed(3));
     };
     const positionAt = (y: number) => {
       if (!stops.length) return 0;
@@ -431,7 +429,6 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
         {prelude ? (
           <>
             <div className={styles.hazeHero} />
-            <div className={styles.hazeVeil} />
           </>
         ) : null}
       </div>
