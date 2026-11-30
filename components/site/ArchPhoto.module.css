@@ -1,15 +1,13 @@
-/* A photograph mounted like a print on the same material as the cards: a
-   cream mat with the timeline card's shallow dome. Frosted over the beach;
+/* A photograph in a full round-topped arch, mounted like a print on the
+   same material as the cards: a thin cream mat, frosted over the beach and
    lantern-lit once the page turns to night. */
 
 .frame {
   --mat: clamp(7px, 1.4vw, 11px);
-  /* Height of the dome; the card's 4.5rem, gentler on small phone prints */
-  --dome: 4.5rem;
   position: relative;
   margin: 0;
   width: 100%;
-  border-radius: 50% 50% var(--radius) var(--radius) / var(--dome) var(--dome) var(--radius) var(--radius);
+  border-radius: var(--radius-arch);
   background: rgba(255, 253, 248, 0.9);
   -webkit-backdrop-filter: blur(10px) saturate(1.1);
   backdrop-filter: blur(10px) saturate(1.1);
@@ -32,14 +30,12 @@
     0 28px 56px -28px rgba(0, 0, 0, 0.7);
 }
 
-/* The print, inset by the mat, with radii that stay concentric with the mat */
+/* The print, inset by the mat; its arch stays concentric with the mat's */
 .clip {
   position: absolute;
   inset: var(--mat);
   overflow: hidden;
-  border-radius:
-    50% 50% calc(var(--radius) - var(--mat) / 2) calc(var(--radius) - var(--mat) / 2) /
-    calc(var(--dome) - var(--mat)) calc(var(--dome) - var(--mat)) calc(var(--radius) - var(--mat) / 2) calc(var(--radius) - var(--mat) / 2);
+  border-radius: 999px 999px 4px 4px;
   background: var(--sea-100);
 }
 
@@ -75,11 +71,5 @@
         translate: 0 4.5%;
       }
     }
-  }
-}
-
-@media (max-width: 640px) {
-  .frame {
-    --dome: 2.75rem;
   }
 }

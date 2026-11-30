@@ -15,7 +15,7 @@ type Props = {
   className?: string;
 };
 
-/** Photo mounted on a cream mat with the timeline card's shallow dome. */
+/** Photo in a round-topped arch, mounted on a thin cream mat. */
 export function ArchPhoto({
   src,
   alt,
