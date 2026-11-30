@@ -8,38 +8,32 @@ type Props = {
   aspect?: string;
   sizes: string;
   priority?: boolean;
-  /** Kept for existing callers; the mounted frame has no offset outline. */
+  /** Kept for existing callers; the wooden frame has no offset outline. */
   outline?: "left" | "right";
   /** object-position for the crop. */
   focus?: string;
   className?: string;
 };
 
-/** Photo in a round-topped arch, set in a teak frame. */
-export function ArchPhoto({
-  src,
-  alt,
-  aspect = "3 / 4",
-  sizes,
-  priority = false,
-  focus = "50% 35%",
-  className,
-}: Props) {
+/** Photo in a round-topped teak frame, behind a cream mat with a bevelled window. */
+export function ArchPhoto({ src, alt, aspect = "3 / 4", sizes, priority = false, focus = "50% 35%", className }: Props) {
   return (
-    <figure
-      className={[styles.frame, className].filter(Boolean).join(" ")}
-      style={{ aspectRatio: aspect }}
-    >
-      <div className={styles.clip}>
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          priority={priority}
-          className={styles.img}
-          style={{ objectPosition: focus }}
-        />
+    <figure className={[styles.frame, className].filter(Boolean).join(" ")} style={{ aspectRatio: aspect }}>
+      <div className={styles.wood}>
+        <div className={styles.rail} />
+        <div className={styles.mat}>
+          <div className={styles.window}>
+            <Image
+              src={src}
+              alt={alt}
+              fill
+              sizes={sizes}
+              priority={priority}
+              className={styles.img}
+              style={{ objectPosition: focus }}
+            />
+          </div>
+        </div>
       </div>
     </figure>
   );
