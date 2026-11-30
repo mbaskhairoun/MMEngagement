@@ -1,59 +1,79 @@
-/* A photograph of a real round-topped teak frame (teak-arch-frame.webp,
-   1000 × 1520, transparent inside and out), fitted to each photo with
-   border-image: the arch head and the mitred bottom rail keep their exact
-   proportions and only the straight stiles stretch to the photo's height.
-   Every measurement is in container units of the figure, so a 1000px-wide
-   source maps to 100cqw. */
+/* A photograph in a round-topped arch, set in a teak frame: warm, oiled wood
+   that belongs with the sand and the sunset. A soft bevel on the outer edge
+   and a fine carved line around the print give it depth. */
 
 .frame {
-  container-type: inline-size;
+  --mat: clamp(9px, 1.8vw, 14px);
   position: relative;
   margin: 0;
   width: 100%;
-  /* the frame standing slightly off the page */
-  filter: drop-shadow(0 0.4cqw 0.5cqw rgba(40, 22, 8, 0.3)) drop-shadow(0 4cqw 5cqw rgba(30, 16, 6, 0.3));
-  transition: transform 1.2s var(--ease-slow);
+  border-radius: var(--radius-arch);
+  /* by day (over the beach) a lighter, sun-bleached teak */
+  background: #cfa577 url("/textures/teak-light.webp") center / cover;
+  box-shadow:
+    /* bevel: light catching the top edge, shade under the bottom */
+    inset 0 1px 0 rgba(255, 228, 190, 0.45),
+    inset 0 0 0 1px rgba(70, 38, 14, 0.35),
+    inset 0 -3px 6px rgba(60, 30, 10, 0.3),
+    /* resting on the page */
+    0 2px 3px rgba(40, 22, 8, 0.18),
+    0 28px 52px -26px rgba(30, 16, 6, 0.6);
+  transition:
+    transform 1.2s var(--ease-slow),
+    box-shadow 1.2s var(--ease-slow);
 }
 
+/* At night the wood picks up the lantern light */
 :global(.night) .frame {
-  filter: drop-shadow(0 0 6cqw rgba(255, 196, 120, 0.3)) drop-shadow(0 4cqw 5cqw rgba(0, 0, 0, 0.5));
+  background: #9e6a3c url("/textures/teak.webp") center / cover;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 190, 0.5),
+    inset 0 0 0 1px rgba(70, 38, 14, 0.4),
+    inset 0 -3px 6px rgba(40, 20, 6, 0.35),
+    0 0 60px -18px rgba(255, 200, 130, 0.45),
+    0 28px 56px -28px rgba(0, 0, 0, 0.75);
 }
 
-/* The wood itself: head 508px, stiles and rail 121px of the 1000px source */
-.wood {
+/* Light across the moulding: a rounded, varnished profile catches light on
+   its upper-left and falls into shade toward the lower-right, with a narrow
+   specular line along the outer rim. Only the wood shows it; the print sits on top. */
+.frame::before {
+  content: "";
   position: absolute;
   inset: 0;
-  border-style: solid;
-  border-width: 50.8cqw 12.1cqw 12.1cqw 12.1cqw;
-  border-image: url("/textures/teak-arch-frame.webp") 508 121 121 121 stretch;
-  /* the moulding casts a soft shadow onto the mat inside it */
-  filter: drop-shadow(0 0.5cqw 0.7cqw rgba(40, 24, 8, 0.4));
+  border-radius: inherit;
   pointer-events: none;
-  z-index: 2;
-}
-
-/* The cream mat, tucked just under the moulding (opening: 10.7cqw at the
-   top, 11cqw at the sides, 11.3cqw at the bottom) */
-.mat {
-  position: absolute;
-  inset: 9.6cqw 9.8cqw 10cqw 9.8cqw;
-  border-radius: 999px 999px 0 0;
-  background: #f5efe2;
-  box-shadow: inset 0 0 0 1px rgba(120, 90, 60, 0.12);
-  z-index: 1;
-}
-
-/* The bevel-cut window in the mat, and the photo behind it */
-.window {
-  position: absolute;
-  inset: 6.5cqw;
-  overflow: hidden;
-  border-radius: 999px 999px 2px 2px;
-  background: var(--sea-100);
+  background:
+    linear-gradient(135deg, rgba(255, 238, 205, 0.28) 0%, rgba(255, 238, 205, 0) 38%, rgba(40, 20, 6, 0) 62%, rgba(40, 20, 6, 0.3) 100%),
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 245, 225, 0.18), rgba(255, 245, 225, 0) 55%);
   box-shadow:
-    0 0 0 1.5px #fffdf8,
-    0 0 0 2.5px rgba(150, 118, 84, 0.32),
-    inset 0 1px 4px rgba(40, 25, 10, 0.35);
+    inset 1px 1px 0 rgba(255, 240, 210, 0.35),
+    inset -1px -1px 0 rgba(40, 20, 6, 0.3);
+  mix-blend-mode: soft-light;
+}
+
+/* The print, set into the wood; its arch stays concentric with the frame's */
+.clip {
+  position: absolute;
+  inset: var(--mat);
+  overflow: hidden;
+  border-radius: 999px 999px 4px 4px;
+  background: var(--sea-100);
+  /* the carved edge: a dark rebate line with a lighter lip of wood around it */
+  box-shadow:
+    0 0 0 1px rgba(50, 26, 8, 0.55),
+    0 0 0 2.5px rgba(255, 222, 176, 0.28);
+}
+
+/* A whisper of shade where the print meets the frame */
+.clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 2px 6px rgba(30, 16, 6, 0.35);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .img {
