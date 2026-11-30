@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { OceanSound } from "./OceanSound";
 import styles from "./SiteShell.module.css";
 
 /** Public-site wrapper: skip link, grain overlay and the main landmark. */
@@ -12,6 +13,7 @@ export function SiteShell({ children, footer }: { children: ReactNode; footer?: 
         {children}
       </main>
       {footer}
+      <OceanSound />
       <div className={styles.grain} aria-hidden="true" />
     </div>
   );

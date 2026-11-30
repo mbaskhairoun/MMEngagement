@@ -54,6 +54,8 @@
   --radius-sm: 6px;
   --radius: 14px;
   --radius-arch: 999px 999px 8px 8px;
+  /* The timeline card's shallow dome, shared by the arched photos */
+  --radius-card-arch: 50% 50% var(--radius) var(--radius) / 4.5rem 4.5rem var(--radius) var(--radius);
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-slow: cubic-bezier(0.16, 1, 0.3, 1);
   --dur: 0.6s;
@@ -71,8 +73,11 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  /* Only the timeline stops declare snap points; everything else scrolls freely */
-  scroll-snap-type: y proximity;
+}
+
+/* Turned on by the timeline while it is on screen: each swipe ends on a card */
+html.snap-timeline {
+  scroll-snap-type: y mandatory;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,6 +198,8 @@ textarea {
    the tokens for everything after the film; `.paper` restores the daylight
    tokens for cards that sit on it like lit invitations. */
 .night {
+  /* A way out of the snapping timeline, below the fireworks */
+  scroll-snap-align: start;
   --night-900: #171f38;
   --night-800: #1c2542;
   --night-700: #222c4b;

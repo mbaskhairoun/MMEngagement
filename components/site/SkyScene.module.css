@@ -62,25 +62,33 @@
   object-position: 50% 50%;
 }
 
-.video {
+.video,
+.sequence {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0; /* loops and scrubbed clips are faded from SkyScene.tsx */
+  opacity: 0;
   pointer-events: none;
 }
 
-.video[data-clip="fireworks"] {
+/* The scrubbed sky sits under the loops; it shows whenever no loop is on */
+.sequence[data-on="1"] {
+  opacity: 1;
+}
+
+/* Loops fade over the canvas; at a hand-off both show the same frame */
+.video {
   transition: opacity 0.35s ease;
 }
 
-.video[data-clip="fireworks"][data-on="1"] {
+.video[data-on="1"] {
   opacity: 1;
 }
 
 /* No autoplay, Low Power Mode or reduced motion: the photos carry the scene */
-.scene[data-video="off"] .video {
+.scene[data-video="off"] .video,
+.scene[data-video="off"] .sequence {
   display: none;
 }
 

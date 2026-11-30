@@ -1,0 +1,74 @@
+/* A quiet pill in the corner, in the same frosted glass as the cards */
+.toggle {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem 0.55rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.78);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  color: #3c6b85;
+  font: inherit;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -14px rgba(10, 20, 40, 0.5);
+  transition:
+    background-color 0.6s var(--ease-slow),
+    box-shadow 0.6s var(--ease-slow);
+}
+
+.toggle:hover {
+  background: rgba(255, 253, 248, 0.92);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid #5f8faa;
+  outline-offset: 3px;
+}
+
+.icon {
+  width: 1.6rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* Off: still water. On: the two swells roll gently. */
+.toggle[data-on="0"] .icon {
+  opacity: 0.55;
+}
+
+.toggle[data-on="1"] .w1 {
+  animation: swell 2.8s ease-in-out infinite;
+}
+
+.toggle[data-on="1"] .w2 {
+  animation: swell 2.8s ease-in-out -1.4s infinite;
+}
+
+@keyframes swell {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-2.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle[data-on="1"] .w1,
+  .toggle[data-on="1"] .w2 {
+    animation: none;
+  }
+}

@@ -36,26 +36,29 @@ const PHOTOS: { scene: "day" | "sunset" | "night"; src: string }[] = [
   { scene: "night", src: "/scenery/beach-night.webp" },
 ];
 
-type ClipName = "day" | "daySunset" | "sunset" | "sunsetNight" | "night" | "fireworks";
+type ClipName = "day" | "sunset" | "night" | "fireworks";
 /* Each clip comes as a 1600×900 wide cut and a 608×1080 tall cut (the slice
    of the frame that holds the sun and moon), so phones get a sharper,
    lighter file. The right one is chosen on mount. */
 const CLIPS: { name: ClipName; file: string; poster: string; loop: boolean }[] = [
   { name: "day", file: "day-loop", poster: "/scenery/beach-day.webp", loop: true },
-  { name: "daySunset", file: "day-to-sunset", poster: "/scenery/beach-day.webp", loop: false },
   { name: "sunset", file: "sunset-loop", poster: "/scenery/beach-sunset.webp", loop: true },
-  { name: "sunsetNight", file: "sunset-to-night", poster: "/scenery/beach-sunset.webp", loop: false },
   { name: "night", file: "night-loop", poster: "/scenery/beach-night.webp", loop: true },
   { name: "fireworks", file: "fireworks", poster: "/scenery/beach-night.webp", loop: false },
 ];
 const TALL_QUERY = "(max-aspect-ratio: 1/1)";
 
 const LOOPS: ClipName[] = ["day", "sunset", "night"];
-const TRANSITIONS: ClipName[] = ["daySunset", "sunsetNight"];
-/** Share of each swipe spent blending between a loop and the scrubbed clip. */
-const EDGE = 0.12;
-/** The fireworks' tail is blended (in the file) into the night loop from this point. */
+/* The sunset and nightfall are scrubbed from still frames drawn on a canvas:
+   seeking a video on every scroll step is too slow on phones and makes the sky
+   jump. Frame 0 of each matches its loop's opening frame, and the last frame
+   matches the next loop at HANDOFF_S, so the waves take over without a join. */
+const SEQUENCES = ["day-to-sunset", "sunset-to-night"] as const;
+const SEQ_FRAMES = 105; // every frame of the 3.5s clip, so the rising moon never doubles
+/** Transitions (and the fireworks) end blended into the next loop at this point. */
 const HANDOFF_S = 0.5;
+/** How close to a card (in stops) counts as resting on it. */
+const REST = 0.012;
 /** Calm sea between firework shows; the next show starts on the loop's wrap. */
 const FIREWORKS_PAUSE_MS = 1500;
 
@@ -77,6 +80,7 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
   const hasPrelude = !!prelude;
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRefs = useRef<Partial<Record<ClipName, HTMLVideoElement | null>>>({});
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -135,14 +139,89 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
       return stops[stops.length - 1].stage;
     };
 
+    /* ---------------- still-frame sequences for the scrubbed sky ---------------- */
+
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d") ?? null;
+    const seqs: HTMLImageElement[][] = SEQUENCES.map(() => []);
+    let seqLoading = false;
+    const loadSequences = () => {
+      if (seqLoading || reduceMotion) return;
+      seqLoading = true;
+      // Load sparse frames first so a rough scrub works at once, then fill in.
+      const order: number[] = [];
+      for (let step = 16; step >= 1; step = step === 1 ? 0 : Math.floor(step / 2)) {
+        for (let i = 0; i < SEQ_FRAMES; i += step) if (!order.includes(i)) order.push(i);
+        if (step === 1) break;
+      }
+      if (!order.includes(SEQ_FRAMES - 1)) order.splice(1, 0, SEQ_FRAMES - 1);
+      order.forEach((i) =>
+        SEQUENCES.forEach((name, k) => {
+          const img = new window.Image();
+          img.decoding = "async";
+          img.onload = () => {
+            seqs[k][i] = img;
+            request();
+          };
+          img.src = `/scenery/seq/${name}${tall ? "-tall" : ""}/${String(i).padStart(3, "0")}.webp`;
+        }),
+      );
+    };
+    const nearestLoaded = (k: number, i: number) => {
+      for (let d = 0; d < SEQ_FRAMES; d++) {
+        const a = seqs[k][i - d];
+        if (a) return a;
+        const b = seqs[k][i + d];
+        if (b) return b;
+      }
+      return null;
+    };
+    let canvasW = 0;
+    let canvasH = 0;
+    const sizeCanvas = () => {
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvasW = Math.round(canvas.clientWidth * dpr);
+      canvasH = Math.round(canvas.clientHeight * dpr);
+      if (canvas.width !== canvasW) canvas.width = canvasW;
+      if (canvas.height !== canvasH) canvas.height = canvasH;
+    };
+    /** object-fit: cover, centred (the tall frames are already cut to the sun's slice). */
+    const drawCover = (img: HTMLImageElement, alpha: number) => {
+      if (!ctx) return;
+      const scale = Math.max(canvasW / img.naturalWidth, canvasH / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, (canvasW - w) / 2, (canvasH - h) / 2, w, h);
+    };
+    let drawnKey = "";
+    /** Draw sequence k at position f (0..1), blending the two nearest frames. */
+    const drawSeq = (k: number, f: number) => {
+      if (!ctx || !canvas) return false;
+      const x = clamp01(f) * (SEQ_FRAMES - 1);
+      const i = Math.floor(x);
+      const t = x - i;
+      const a = seqs[k][i] ?? nearestLoaded(k, i);
+      if (!a) return false;
+      const b = t > 0.02 ? seqs[k][i + 1] : null;
+      const key = `${k}:${x.toFixed(3)}:${a.src}:${b?.src ?? ""}`;
+      if (key === drawnKey) return true;
+      drawnKey = key;
+      drawCover(a, 1);
+      if (b) drawCover(b, t);
+      ctx.globalAlpha = 1;
+      return true;
+    };
+
     /* ---------------- playback ---------------- */
 
     let videoOK = !reduceMotion;
-    let primed = false;
     let visible = false;
     let target = 0; // where the scroll is
     let shown = 0; // where the picture is (eased toward target)
-    let base = -1; // loop currently underneath
+    let activeLoop = -1; // loop on show, -1 while scrubbing
+    let lastSeg = -1; // the transition last scrubbed, to know which frame a loop should resume on
     let frame = 0;
 
     const toPhotos = () => {
@@ -158,8 +237,7 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
       window.removeEventListener("click", onGesture);
       if (reduceMotion || videoOK) return;
       videoOK = true;
-      primed = false;
-      base = -1;
+      activeLoop = -1;
       delete section.dataset.video;
       render(); // must run inside the tap to count
     };
@@ -171,13 +249,17 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
     };
     const play = (v: HTMLVideoElement) => {
       const p = v.play();
-      if (!p) return;
-      p.catch((err: DOMException) => {
-        // Only a refusal means "no video here"; an AbortError is a harmless
-        // interruption (a pause, or a clip still loading).
-        if (err?.name === "NotAllowedError") blocked();
-        else if (err?.name === "NotSupportedError") toPhotos();
-      });
+      if (!p) return Promise.resolve(false);
+      return p.then(
+        () => true,
+        (err: DOMException) => {
+          // Only a refusal means "no video here"; an AbortError is a harmless
+          // interruption (a pause, or a clip still loading).
+          if (err?.name === "NotAllowedError") blocked();
+          else if (err?.name === "NotSupportedError") toPhotos();
+          return false;
+        },
+      );
     };
 
     /* Fireworks: real time, on a loop with calm sea in between. */
@@ -213,8 +295,39 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
       }
     };
 
-    /** Draw the scene for the current eased position. Returns true while a seek is still catching up. */
-    const render = (): boolean => {
+    /** Show loop k, resuming on the frame the canvas is showing so the swap is invisible. */
+    const showLoop = (k: number) => {
+      if (activeLoop === k) return;
+      activeLoop = k;
+      const v = videos[LOOPS[k]];
+      if (!v) return;
+      // Arriving at the end of a transition resumes at HANDOFF_S; at its start, from the top.
+      const resumeAt = lastSeg >= 0 && k === lastSeg + 1 ? HANDOFF_S : 0;
+      if (lastSeg >= 0 && Math.abs(v.currentTime - resumeAt) > 0.04) v.currentTime = resumeAt;
+      play(v).then((ok) => {
+        if (!ok || activeLoop !== k) return;
+        v.dataset.on = "1";
+      });
+      LOOPS.forEach((name, j) => {
+        const o = videos[name];
+        if (!o || j === k) return;
+        o.dataset.on = "0";
+        window.setTimeout(() => activeLoop !== j && o.pause(), 450);
+      });
+    };
+    const hideLoops = () => {
+      if (activeLoop === -1) return;
+      activeLoop = -1;
+      LOOPS.forEach((name, j) => {
+        const o = videos[name];
+        if (!o) return;
+        o.dataset.on = "0";
+        window.setTimeout(() => activeLoop !== j && o.pause(), 450);
+      });
+    };
+
+    /** Draw the scene for the current eased position. */
+    const render = () => {
       const p = shown;
 
       // Loose text and the photo fallback follow the same position.
@@ -226,65 +339,35 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
       section.style.setProperty("--photo-sunset", clamp01(p).toFixed(3));
       section.style.setProperty("--photo-night", clamp01(p - 1).toFixed(3));
 
-      if (!videoOK) return false;
+      if (!videoOK) return;
       if (!visible) {
         all().forEach((v) => !v.paused && v.pause());
-        base = -1;
+        activeLoop = -1;
         setFinale(false);
-        return false;
+        return;
       }
+      if (window.scrollY > (stops[0]?.y ?? 0) - window.innerHeight * 2.5) loadSequences();
 
-      // The scrubbed clips only show frames once they have been started once.
-      if (!primed && window.scrollY > (stops[0]?.y ?? 0) - window.innerHeight * 2) {
-        primed = true;
-        for (const name of TRANSITIONS) {
-          const v = videos[name];
-          if (!v) continue;
-          v.preload = "auto";
-          const pr = v.play();
-          if (pr) pr.then(() => v.pause()).catch(() => {});
+      const rest = Math.round(p);
+      if (p >= 2 - REST) {
+        showLoop(2); // the night loop carries the reception and the finale
+      } else if (Math.abs(p - rest) < REST) {
+        // Resting on a card: keep the canvas on the matching frame under the loop.
+        if (lastSeg >= 0) drawSeq(lastSeg, rest > lastSeg ? 1 : 0);
+        showLoop(rest);
+      } else {
+        const seg = Math.min(1, Math.floor(p));
+        const drawn = drawSeq(seg, p - seg);
+        if (drawn) {
+          lastSeg = seg;
+          if (canvas) canvas.dataset.on = "1";
+          hideLoops();
+        } else {
+          // Frames not loaded yet: hold the nearest loop rather than show nothing.
+          showLoop(Math.round(p));
         }
       }
-
-      let pending = false;
-      const seg = p < 2 ? Math.min(1, Math.floor(p)) : -1; // which transition, if any
-      const f = seg >= 0 ? p - seg : 0;
-      const nextBase = seg >= 0 ? (f < 0.5 ? seg : seg + 1) : 2;
-      const blend = seg >= 0 ? clamp01(Math.min(f / EDGE, (1 - f) / EDGE)) : 0;
-
-      // The loop underneath: playing whenever any of it shows.
-      if (nextBase !== base) {
-        base = nextBase;
-        LOOPS.forEach((name, k) => {
-          const v = videos[name];
-          if (!v) return;
-          v.style.opacity = k === base ? "1" : "0";
-          if (k === base) play(v);
-          else v.pause();
-        });
-      }
-
-      // The transition on top, parked on the frame the scroll position asks for.
-      TRANSITIONS.forEach((name, k) => {
-        const v = videos[name];
-        if (!v) return;
-        if (k !== seg || blend === 0) {
-          v.style.opacity = "0";
-          return;
-        }
-        v.style.opacity = blend.toFixed(3);
-        if (!v.paused) v.pause();
-        if (v.readyState >= 1 && v.duration) {
-          const want = clamp01((f - EDGE / 2) / (1 - EDGE)) * (v.duration - 0.05);
-          if (Math.abs(v.currentTime - want) > 0.02) {
-            if (v.seeking) pending = true;
-            else v.currentTime = want;
-          }
-        } else pending = true;
-      });
-
       setFinale(p > 2.85);
-      return pending;
     };
 
     const tick = () => {
@@ -294,46 +377,46 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
       target = positionAt(window.scrollY);
       paintHaze(window.scrollY);
       // Ease the picture toward the finger so scrubbing glides rather than steps.
-      shown = Math.abs(target - shown) < 0.002 ? target : shown + (target - shown) * 0.22;
-      const pending = render();
-      if (shown !== target || pending) request();
+      shown = Math.abs(target - shown) < 0.001 ? target : shown + (target - shown) * 0.2;
+      render();
+      updateSnap(window.scrollY);
+      if (shown !== target) request();
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(tick);
     };
     const onResize = () => {
       measure();
+      sizeCanvas();
+      drawnKey = "";
       request();
     };
 
-    /* Settle: CSS snapping only catches a card that is already nearly centred.
-       When a swipe ends anywhere between two cards, glide on to the nearest one. */
-    let touching = false;
-    let settleTimer = 0;
-    const settle = () => {
-      if (touching || reduceMotion || !stops.length) return;
-      const y = window.scrollY;
-      const reach = window.innerHeight * 0.5;
-      if (y < stops[0].y - reach || y > stops[stops.length - 1].y + reach) return;
-      const nearest = stops.reduce((best, s) => (Math.abs(s.y - y) < Math.abs(best.y - y) ? s : best));
-      if (Math.abs(nearest.y - y) > 2) window.scrollTo({ top: nearest.y, behavior: "smooth" });
+    /* Snapping: inside the timeline the page snaps hard (mandatory) to each
+       card, so a swipe ends on a card in one native motion with its momentum.
+       Outside it, scrolling is free. */
+    let snapOn = false;
+    let snapPausedUntil = 0;
+    const updateSnap = (y: number) => {
+      if (!stops.length) return;
+      if (performance.now() < snapPausedUntil) return;
+      const vh = window.innerHeight;
+      const on = y > stops[0].y - vh * 0.3 && y < stops[stops.length - 1].y + vh * 0.3;
+      if (on === snapOn) return;
+      snapOn = on;
+      document.documentElement.classList.toggle("snap-timeline", on);
     };
-    const queueSettle = () => {
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settle, 140);
+
+    // An in-page link (menu, RSVP button) must not be caught by the snapping.
+    const onLinkClick = (ev: MouseEvent) => {
+      const a = (ev.target as HTMLElement | null)?.closest?.("a[href^='#']");
+      if (!a) return;
+      snapOn = false;
+      snapPausedUntil = performance.now() + 1500;
+      document.documentElement.classList.remove("snap-timeline");
+      document.removeEventListener("click", onLinkClick, true);
     };
-    const onTouchStart = () => {
-      touching = true;
-      window.clearTimeout(settleTimer);
-    };
-    const onTouchEnd = () => {
-      touching = false;
-      queueSettle();
-    };
-    window.addEventListener("scroll", queueSettle, { passive: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    document.addEventListener("click", onLinkClick, true);
 
     // Start loading the film once the section is close.
     const io = new IntersectionObserver(
@@ -352,6 +435,7 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
     if (reduceMotion) section.dataset.video = "off";
 
     measure();
+    sizeCanvas();
     shown = positionAt(window.scrollY);
     tick();
     window.addEventListener("scroll", request, { passive: true });
@@ -361,18 +445,14 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
     // Coming back to the tab: resume whatever should be on screen.
     const onVisibility = () => {
       if (document.visibilityState !== "visible") return;
-      base = -1;
+      activeLoop = -1;
       request();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       window.removeEventListener("scroll", request);
-      window.removeEventListener("scroll", queueSettle);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("touchcancel", onTouchEnd);
-      window.clearTimeout(settleTimer);
+      document.documentElement.classList.remove("snap-timeline");
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("touchend", onGesture);
@@ -407,6 +487,7 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
             />
           </div>
         ))}
+        <canvas ref={canvasRef} className={styles.sequence} />
         {CLIPS.map((clip, i) => (
           <video
             key={clip.name}
@@ -422,7 +503,7 @@ export function SkyScene({ children, className, prelude, ...rest }: Props) {
             disablePictureInPicture
             tabIndex={-1}
             data-clip={clip.name}
-            style={clip.name === "fireworks" ? undefined : { opacity: i === 0 ? 1 : 0 }}
+            data-on={i === 0 ? "1" : "0"}
           />
         ))}
         <div className={styles.shade} />
