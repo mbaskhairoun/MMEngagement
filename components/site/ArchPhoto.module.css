@@ -32,6 +32,24 @@
     0 28px 56px -28px rgba(0, 0, 0, 0.75);
 }
 
+/* Light across the moulding: a rounded, varnished profile catches light on
+   its upper-left and falls into shade toward the lower-right, with a narrow
+   specular line along the outer rim. Only the wood shows it; the print sits on top. */
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, rgba(255, 238, 205, 0.28) 0%, rgba(255, 238, 205, 0) 38%, rgba(40, 20, 6, 0) 62%, rgba(40, 20, 6, 0.3) 100%),
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 245, 225, 0.18), rgba(255, 245, 225, 0) 55%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 240, 210, 0.35),
+    inset -1px -1px 0 rgba(40, 20, 6, 0.3);
+  mix-blend-mode: soft-light;
+}
+
 /* The print, set into the wood; its arch stays concentric with the frame's */
 .clip {
   position: absolute;
