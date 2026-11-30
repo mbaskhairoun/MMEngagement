@@ -1,35 +1,46 @@
+/* A photograph mounted like a print on the same material as the cards: a
+   cream mat with the timeline card's shallow dome. Frosted over the beach;
+   lantern-lit once the page turns to night. */
+
 .frame {
+  --mat: clamp(7px, 1.4vw, 11px);
+  /* Height of the dome; the card's 4.5rem, gentler on small phone prints */
+  --dome: 4.5rem;
   position: relative;
   margin: 0;
-  isolation: isolate;
   width: 100%;
+  border-radius: 50% 50% var(--radius) var(--radius) / var(--dome) var(--dome) var(--radius) var(--radius);
+  background: rgba(255, 253, 248, 0.9);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 1px 2px rgba(20, 30, 50, 0.06),
+    0 28px 56px -28px rgba(10, 20, 40, 0.5);
+  transition:
+    transform 1.2s var(--ease-slow),
+    box-shadow 1.2s var(--ease-slow);
 }
 
-.frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--sea-300);
-  border-radius: var(--radius-card-arch);
-  z-index: -1;
-  transition: transform 1.4s var(--ease-slow);
+/* At night the mat glows like the RSVP and travel cards */
+:global(.night) .frame {
+  background: #fbf8f1;
+  border-color: rgba(236, 217, 176, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(236, 217, 176, 0.25),
+    0 0 60px -20px rgba(255, 224, 170, 0.4),
+    0 28px 56px -28px rgba(0, 0, 0, 0.7);
 }
 
-.right::after {
-  transform: translate(clamp(8px, 1.2vw, 14px), clamp(8px, 1.2vw, 14px));
-}
-
-.left::after {
-  transform: translate(calc(clamp(8px, 1.2vw, 14px) * -1), clamp(8px, 1.2vw, 14px));
-}
-
+/* The print, inset by the mat, with radii that stay concentric with the mat */
 .clip {
   position: absolute;
-  inset: 0;
+  inset: var(--mat);
   overflow: hidden;
-  border-radius: var(--radius-card-arch);
+  border-radius:
+    50% 50% calc(var(--radius) - var(--mat) / 2) calc(var(--radius) - var(--mat) / 2) /
+    calc(var(--dome) - var(--mat)) calc(var(--dome) - var(--mat)) calc(var(--radius) - var(--mat) / 2) calc(var(--radius) - var(--mat) / 2);
   background: var(--sea-100);
-  box-shadow: var(--shadow-soft);
 }
 
 .img {
@@ -37,16 +48,14 @@
   transition: transform 2.4s var(--ease-slow);
 }
 
-.frame:hover .img {
-  transform: scale(1.025);
-}
+@media (hover: hover) {
+  .frame:hover {
+    transform: translateY(-3px);
+  }
 
-.frame:hover.right::after {
-  transform: translate(clamp(5px, 0.8vw, 9px), clamp(5px, 0.8vw, 9px));
-}
-
-.frame:hover.left::after {
-  transform: translate(calc(clamp(5px, 0.8vw, 9px) * -1), clamp(5px, 0.8vw, 9px));
+  .frame:hover .img {
+    transform: scale(1.025);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -66,5 +75,11 @@
         translate: 0 4.5%;
       }
     }
+  }
+}
+
+@media (max-width: 640px) {
+  .frame {
+    --dome: 2.75rem;
   }
 }

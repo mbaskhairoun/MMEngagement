@@ -44,16 +44,31 @@
 }
 
 /* Off: still water. On: the two swells roll gently. */
-.toggle[data-on="0"] .icon {
+.toggle[data-state="off"] .icon {
   opacity: 0.55;
 }
 
-.toggle[data-on="1"] .w1 {
+.toggle[data-state="on"] .w1 {
   animation: swell 2.8s ease-in-out infinite;
 }
 
-.toggle[data-on="1"] .w2 {
+.toggle[data-state="on"] .w2 {
   animation: swell 2.8s ease-in-out -1.4s infinite;
+}
+
+/* Waiting for the first tap: a soft breath to say the sea is ready */
+.toggle[data-state="waiting"] {
+  animation: ready 2.6s ease-in-out infinite;
+}
+
+@keyframes ready {
+  0%,
+  100% {
+    box-shadow: 0 10px 30px -14px rgba(10, 20, 40, 0.5), 0 0 0 0 rgba(255, 253, 248, 0.6);
+  }
+  50% {
+    box-shadow: 0 10px 30px -14px rgba(10, 20, 40, 0.5), 0 0 0 7px rgba(255, 253, 248, 0);
+  }
 }
 
 @keyframes swell {
@@ -67,8 +82,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toggle[data-on="1"] .w1,
-  .toggle[data-on="1"] .w2 {
+  .toggle[data-state="on"] .w1,
+  .toggle[data-state="on"] .w2,
+  .toggle[data-state="waiting"] {
     animation: none;
   }
 }

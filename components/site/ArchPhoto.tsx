@@ -8,29 +8,26 @@ type Props = {
   aspect?: string;
   sizes: string;
   priority?: boolean;
-  /** Which way the thin offset outline sits. */
+  /** Kept for existing callers; the mounted frame has no offset outline. */
   outline?: "left" | "right";
   /** object-position for the crop. */
   focus?: string;
   className?: string;
 };
 
-/** Photo in a rounded-top arch with a thin, offset hairline frame. */
+/** Photo mounted on a cream mat with the timeline card's shallow dome. */
 export function ArchPhoto({
   src,
   alt,
   aspect = "3 / 4",
   sizes,
   priority = false,
-  outline = "right",
   focus = "50% 35%",
   className,
 }: Props) {
   return (
     <figure
-      className={[styles.frame, outline === "left" ? styles.left : styles.right, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={[styles.frame, className].filter(Boolean).join(" ")}
       style={{ aspectRatio: aspect }}
     >
       <div className={styles.clip}>
