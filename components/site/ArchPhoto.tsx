@@ -15,26 +15,24 @@ type Props = {
   className?: string;
 };
 
-/** Photo in a round-topped teak frame, behind a cream mat with a bevelled window. */
+/** Photo behind a cream mat in a photographed, round-topped teak frame. */
 export function ArchPhoto({ src, alt, aspect = "3 / 4", sizes, priority = false, focus = "50% 35%", className }: Props) {
   return (
     <figure className={[styles.frame, className].filter(Boolean).join(" ")} style={{ aspectRatio: aspect }}>
-      <div className={styles.wood}>
-        <div className={styles.rail} />
-        <div className={styles.mat}>
-          <div className={styles.window}>
-            <Image
-              src={src}
-              alt={alt}
-              fill
-              sizes={sizes}
-              priority={priority}
-              className={styles.img}
-              style={{ objectPosition: focus }}
-            />
-          </div>
+      <div className={styles.mat}>
+        <div className={styles.window}>
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes={sizes}
+            priority={priority}
+            className={styles.img}
+            style={{ objectPosition: focus }}
+          />
         </div>
       </div>
+      <div className={styles.wood} aria-hidden="true" />
     </figure>
   );
 }

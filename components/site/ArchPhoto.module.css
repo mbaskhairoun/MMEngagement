@@ -1,128 +1,58 @@
-/* A round-topped teak frame with a rounded (bullnose) profile: the wood is
-   bent around the arch, light rolls across the moulding, and the photo sits
-   behind a cream mat with a bevelled window. Everything scales with the
-   frame's width so small gallery frames keep the same proportions. */
+/* A photograph of a real round-topped teak frame (teak-arch-frame.webp,
+   1000 × 1520, transparent inside and out), fitted to each photo with
+   border-image: the arch head and the mitred bottom rail keep their exact
+   proportions and only the straight stiles stretch to the photo's height.
+   Every measurement is in container units of the figure, so a 1000px-wide
+   source maps to 100cqw. */
 
-/* The figure is only the measuring box; the wood inside reads its width */
 .frame {
   container-type: inline-size;
   position: relative;
   margin: 0;
   width: 100%;
-  border-radius: var(--radius-arch);
-  filter: drop-shadow(0 2px 2px rgba(40, 22, 8, 0.2)) drop-shadow(0 18px 22px rgba(30, 16, 6, 0.32));
+  /* the frame standing slightly off the page */
+  filter: drop-shadow(0 0.4cqw 0.5cqw rgba(40, 22, 8, 0.3)) drop-shadow(0 4cqw 5cqw rgba(30, 16, 6, 0.3));
   transition: transform 1.2s var(--ease-slow);
 }
 
 :global(.night) .frame {
-  filter: drop-shadow(0 0 26px rgba(255, 196, 120, 0.28)) drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 0 6cqw rgba(255, 196, 120, 0.3)) drop-shadow(0 4cqw 5cqw rgba(0, 0, 0, 0.5));
 }
 
+/* The wood itself: head 508px, stiles and rail 121px of the 1000px source */
 .wood {
-  --wood: clamp(9px, 8.5cqw, 30px); /* moulding width */
-  --matw: clamp(6px, 6.5cqw, 22px); /* cream mat around the photo */
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-arch);
-  /* the bent head over the straight stiles; they meet at the springing line */
-  background:
-    url("/textures/teak-arch.webp") center top / 100% auto no-repeat,
-    url("/textures/teak-side.webp") center 50cqw / 100% auto repeat-y,
-    #b07a45;
-  /* the outer slope of the rounded moulding, lit from the upper left */
-  box-shadow:
-    inset 0 0 0 1px rgba(70, 36, 10, 0.45),
-    inset 0 0 calc(var(--wood) * 0.35) rgba(48, 22, 4, 0.45),
-    inset calc(var(--wood) * 0.16) calc(var(--wood) * 0.2) calc(var(--wood) * 0.3) rgba(255, 238, 210, 0.5),
-    inset calc(var(--wood) * -0.16) calc(var(--wood) * -0.22) calc(var(--wood) * 0.4) rgba(40, 18, 2, 0.5);
-}
-
-/* The crown of the moulding: a soft line of light running round its middle */
-.wood::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--wood) * 0.38);
-  border-radius: 999px 999px 4px 4px;
-  box-shadow:
-    0 0 calc(var(--wood) * 0.22) calc(var(--wood) * 0.05) rgba(255, 244, 224, 0.38),
-    inset 0 0 calc(var(--wood) * 0.22) calc(var(--wood) * 0.05) rgba(255, 244, 224, 0.38);
+  border-style: solid;
+  border-width: 50.8cqw 12.1cqw 12.1cqw 12.1cqw;
+  border-image: url("/textures/teak-arch-frame.webp") 508 121 121 121 stretch;
+  /* the moulding casts a soft shadow onto the mat inside it */
+  filter: drop-shadow(0 0.5cqw 0.7cqw rgba(40, 24, 8, 0.4));
   pointer-events: none;
+  z-index: 2;
 }
 
-/* The bottom rail: grain running along it, mitred into the stiles at the
-   corners, with the same rounded profile lit from above */
-.rail {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--wood);
-  border-radius: 0 0 8px 8px;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 236, 205, 0.22) 0%,
-      rgba(255, 244, 224, 0.34) 38%,
-      rgba(255, 244, 224, 0) 58%,
-      rgba(40, 18, 2, 0.5) 100%
-    ),
-    url("/textures/teak-rail.webp") center / 100% 100% no-repeat,
-    #b07a45;
-  clip-path: polygon(0 100%, var(--wood) 0, calc(100% - var(--wood)) 0, 100% 100%);
-  box-shadow: inset 0 -1px 0 rgba(70, 36, 10, 0.45);
-}
-
-/* The mitre lines where the rail meets the stiles */
-.rail::before,
-.rail::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: calc(var(--wood) * 1.414);
-  height: 1px;
-  background: rgba(60, 30, 8, 0.45);
-  transform-origin: 0 50%;
-}
-
-.rail::before {
-  left: 0;
-  transform: rotate(-45deg);
-}
-
-.rail::after {
-  right: 0;
-  transform-origin: 100% 50%;
-  transform: rotate(45deg);
-}
-
-/* The cream mat, set into the frame's rebate */
+/* The cream mat, tucked just under the moulding (opening: 10.7cqw at the
+   top, 11cqw at the sides, 11.3cqw at the bottom) */
 .mat {
   position: absolute;
-  inset: var(--wood);
-  border-radius: 999px 999px 3px 3px;
-  background: #f6f0e3;
-  /* the inner slope of the moulding, rolling down into the rebate */
-  box-shadow:
-    0 0 0 1px rgba(60, 30, 8, 0.5),
-    0 0 calc(var(--wood) * 0.3) rgba(48, 22, 4, 0.45),
-    calc(var(--wood) * -0.1) calc(var(--wood) * -0.14) calc(var(--wood) * 0.3) rgba(40, 18, 4, 0.35),
-    calc(var(--wood) * 0.1) calc(var(--wood) * 0.14) calc(var(--wood) * 0.3) rgba(255, 238, 210, 0.3),
-    /* the frame's shadow falling onto the mat */
-    inset 0 calc(var(--wood) * 0.22) calc(var(--wood) * 0.45) rgba(60, 38, 18, 0.32),
-    inset 0 0 0 1px rgba(90, 60, 30, 0.15);
+  inset: 9.6cqw 9.8cqw 10cqw 9.8cqw;
+  border-radius: 999px 999px 0 0;
+  background: #f5efe2;
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 60, 0.12);
   z-index: 1;
 }
 
 /* The bevel-cut window in the mat, and the photo behind it */
 .window {
   position: absolute;
-  inset: var(--matw);
+  inset: 6.5cqw;
   overflow: hidden;
   border-radius: 999px 999px 2px 2px;
   background: var(--sea-100);
   box-shadow:
     0 0 0 1.5px #fffdf8,
-    0 0 0 2.5px rgba(150, 118, 84, 0.3),
+    0 0 0 2.5px rgba(150, 118, 84, 0.32),
     inset 0 1px 4px rgba(40, 25, 10, 0.35);
 }
 
