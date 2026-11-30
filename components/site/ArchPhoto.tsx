@@ -15,7 +15,7 @@ type Props = {
   className?: string;
 };
 
-/** Photo in a round-topped arch, mounted on a thin cream mat. */
+/** Photo in a round-topped arch, set in a teak frame. */
 export function ArchPhoto({
   src,
   alt,

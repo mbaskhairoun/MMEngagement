@@ -1,42 +1,59 @@
-/* A photograph in a full round-topped arch, mounted like a print on the
-   same material as the cards: a thin cream mat, frosted over the beach and
-   lantern-lit once the page turns to night. */
+/* A photograph in a round-topped arch, set in a teak frame: warm, oiled wood
+   that belongs with the sand and the sunset. A soft bevel on the outer edge
+   and a fine carved line around the print give it depth. */
 
 .frame {
-  --mat: clamp(7px, 1.4vw, 11px);
+  --mat: clamp(9px, 1.8vw, 14px);
   position: relative;
   margin: 0;
   width: 100%;
   border-radius: var(--radius-arch);
-  background: rgba(255, 253, 248, 0.9);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
-  backdrop-filter: blur(10px) saturate(1.1);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: #9e6a3c url("/textures/teak.webp") center / cover;
   box-shadow:
-    0 1px 2px rgba(20, 30, 50, 0.06),
-    0 28px 56px -28px rgba(10, 20, 40, 0.5);
+    /* bevel: light catching the top edge, shade under the bottom */
+    inset 0 1px 0 rgba(255, 228, 190, 0.45),
+    inset 0 0 0 1px rgba(70, 38, 14, 0.35),
+    inset 0 -3px 6px rgba(60, 30, 10, 0.3),
+    /* resting on the page */
+    0 2px 3px rgba(40, 22, 8, 0.18),
+    0 28px 52px -26px rgba(30, 16, 6, 0.6);
   transition:
     transform 1.2s var(--ease-slow),
     box-shadow 1.2s var(--ease-slow);
 }
 
-/* At night the mat glows like the RSVP and travel cards */
+/* At night the wood picks up the lantern light */
 :global(.night) .frame {
-  background: #fbf8f1;
-  border-color: rgba(236, 217, 176, 0.35);
   box-shadow:
-    0 0 0 1px rgba(236, 217, 176, 0.25),
-    0 0 60px -20px rgba(255, 224, 170, 0.4),
-    0 28px 56px -28px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(255, 228, 190, 0.5),
+    inset 0 0 0 1px rgba(70, 38, 14, 0.4),
+    inset 0 -3px 6px rgba(40, 20, 6, 0.35),
+    0 0 60px -18px rgba(255, 200, 130, 0.45),
+    0 28px 56px -28px rgba(0, 0, 0, 0.75);
 }
 
-/* The print, inset by the mat; its arch stays concentric with the mat's */
+/* The print, set into the wood; its arch stays concentric with the frame's */
 .clip {
   position: absolute;
   inset: var(--mat);
   overflow: hidden;
   border-radius: 999px 999px 4px 4px;
   background: var(--sea-100);
+  /* the carved edge: a dark rebate line with a lighter lip of wood around it */
+  box-shadow:
+    0 0 0 1px rgba(50, 26, 8, 0.55),
+    0 0 0 2.5px rgba(255, 222, 176, 0.28);
+}
+
+/* A whisper of shade where the print meets the frame */
+.clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 2px 6px rgba(30, 16, 6, 0.35);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .img {
